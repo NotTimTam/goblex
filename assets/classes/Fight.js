@@ -80,12 +80,6 @@ export default class Fight {
         const target = targets[i];
 
         target.health -= goblin.attack;
-        this.board.game.soundPlayer.play(
-          "Hit1.mp3",
-          false,
-          this.board.game.settings.effects,
-          "effect",
-        );
 
         this.graphics
           .querySelector(
@@ -99,6 +93,12 @@ export default class Fight {
 
         if (target.health <= 0) {
           goblin.lastKill = true;
+          this.board.game.soundPlayer.play(
+            "Gore1.mp3",
+            false,
+            this.board.game.settings.effects,
+            "effect",
+          );
         }
 
         this.animateCreatures();
@@ -206,14 +206,16 @@ export default class Fight {
       }
     } else {
       creature.health -= this.animals[this.currentAnimal].attack;
-      this.board.game.soundPlayer.play(
-        "Hit1.mp3",
-        false,
-        this.board.game.settings.effects,
-        "effect",
-      );
 
-      if (creature.health <= 0) this.board.points += creature.maxHealth;
+      if (creature.health <= 0) {
+        this.board.points += creature.maxHealth;
+        this.board.game.soundPlayer.play(
+          "Gore1.mp3",
+          false,
+          this.board.game.settings.effects,
+          "effect",
+        );
+      }
 
       this.graphics
         .querySelector(

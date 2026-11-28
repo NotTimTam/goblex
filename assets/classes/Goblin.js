@@ -108,12 +108,6 @@ export default class Goblin extends Creature {
       const { fromMove } = data;
 
       target.health -= this.attack;
-      this.board.game.soundPlayer.play(
-        "Hit1.mp3",
-        false,
-        this.board.game.settings.effects,
-        "effect",
-      );
 
       this.board.logs.push(
         `${fromMove ? "The" : "A"} goblin ${this.type} attacked ${fromMove ? "the " : "a "}${target.type} for ${this.attack}HP`,
@@ -123,6 +117,13 @@ export default class Goblin extends Creature {
         this.board.logs.push(`${capitalizeWords(target.type)} died!`);
 
         this.lastKill = true;
+
+        this.board.game.soundPlayer.play(
+          "Gore1.mp3",
+          false,
+          this.board.game.settings.effects,
+          "effect",
+        );
       }
     } else if (move === "chase") {
       const { path } = data;
