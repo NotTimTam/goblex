@@ -24,8 +24,6 @@ export default class SoundPlayer {
   }
 
   play(audio, loop = false, volume = 0.5, tag) {
-    console.log(audio);
-
     const player = document.createElement("audio");
     player.loop = loop;
     player.volume = Math.min(1, Math.max(0, volume));

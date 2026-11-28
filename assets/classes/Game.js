@@ -49,7 +49,15 @@ export default class Game {
       JSON.parse(localStorage.getItem("goblex_player_levels"));
 
     if (playerPack && Object.keys(playerPack).length)
-      thisPacks["player"] = { data: playerPack, custom: true };
+      thisPacks["player"] = {
+        data: Object.fromEntries(
+          Object.entries(playerPack).map(([key, value]) => [
+            key,
+            { song: "2AM-PM-Music.mp3", ...value },
+          ]),
+        ),
+        custom: true,
+      };
 
     return thisPacks;
   }

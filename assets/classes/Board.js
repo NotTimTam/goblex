@@ -816,6 +816,8 @@ export default class Board {
     // Stop playing music
     if (this.__levelSource.song) {
       if (!this.game.soundPlayer.isPlaying(this.__levelSource.song)) {
+        this.game.soundPlayer.stopByTag("music");
+
         // Start playing music if it isn't already
         this.game.soundPlayer.play(this.__levelSource.song, true, 0.1, "music");
         this.logs.push(
