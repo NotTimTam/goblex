@@ -1,5 +1,5 @@
 import Board from "./Board.js";
-import packs from "../util/levels.js";
+import packs, { levelPreview } from "../util/levels.js";
 import { animals, goblins } from "../util/creatures.js";
 import LevelBuilder from "./LevelBuilder.js";
 
@@ -270,62 +270,6 @@ export default class Game {
     });
   }
 
-  buildLevelPreview(levelData) {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    const tiles = levelData.tiles.split(",");
-
-    const SCALE = 32;
-
-    ctx.canvas.width = levelData.width * SCALE - 1;
-    ctx.canvas.height = Math.floor(tiles.length / levelData.width) * SCALE - 1;
-
-    ctx.lineWidth = 1;
-
-    tiles.forEach((tile, i) => {
-      tile = isNaN(tile) ? tile.trim() : +tile;
-
-      const [x, y] = [i % levelData.width, Math.floor(i / levelData.width)];
-
-      ctx.fillStyle = "#cecece";
-      ctx.fillRect(x * SCALE, y * SCALE, SCALE - 1, SCALE - 1);
-
-      switch (tile) {
-        case 0:
-          ctx.fillStyle = "black";
-          break;
-        case 1:
-          ctx.fillStyle = "green";
-          break;
-        case 2:
-          ctx.fillStyle = "grey";
-          break;
-        default:
-          const creature = animals[tile] || goblins[tile];
-          ctx.fillStyle = creature ? creature.color : "red";
-          break;
-      }
-
-      ctx.fillRect(x * SCALE + 1, y * SCALE + 1, SCALE - 3, SCALE - 3);
-    });
-
-    return new Promise((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (!blob) return reject(new Error("Failed to create blob"));
-
-        const url = URL.createObjectURL(blob);
-        const img = document.createElement("img");
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          resolve(img);
-        };
-        img.onerror = reject;
-        img.src = url;
-      }, "image/png");
-    });
-  }
-
   loadLevels({ from }) {
     if (!this.save) return;
 
@@ -389,7 +333,7 @@ export default class Game {
         levelList.appendChild(levelButton);
 
         setTimeout(async () => {
-          levelButton.appendChild(await this.buildLevelPreview(level));
+          levelButton.appendChild(await levelPreview(level));
         }, 0);
       }
 

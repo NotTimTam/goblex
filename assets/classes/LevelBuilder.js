@@ -1,4 +1,5 @@
 import { animals, goblins } from "../util/creatures.js";
+import { levelPreview } from "../util/levels.js";
 import Board from "./Board.js";
 
 export default class LevelBuilder {
@@ -253,8 +254,29 @@ export default class LevelBuilder {
                 e.stopPropagation(),
               );
 
+              const levelList = popup.children[0].children[2];
+
+              levelList.addEventListener(
+                "wheel",
+                (e) => {
+                  // Ignore if the user is already scrolling horizontally
+                  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+
+                  // Let the page scroll normally once we hit either edge
+                  const atStart = levelList.scrollLeft <= 0 && e.deltaY < 0;
+                  const atEnd =
+                    Math.ceil(levelList.scrollLeft + levelList.clientWidth) >=
+                      levelList.scrollWidth && e.deltaY > 0;
+                  if (atStart || atEnd) return;
+
+                  e.preventDefault();
+                  levelList.scrollLeft += e.deltaY;
+                },
+                { passive: false },
+              );
+
               const loadLevels = () => {
-                popup.children[0].children[2].innerHTML = null;
+                levelList.innerHTML = null;
 
                 for (const [index, level] of Object.entries(
                   this.playerLevels,
@@ -320,7 +342,11 @@ export default class LevelBuilder {
                     }
                   };
 
-                  popup.children[0].children[2].appendChild(levelButton);
+                  setTimeout(async () => {
+                    levelButton.appendChild(await levelPreview(level));
+                  }, 0);
+
+                  levelList.appendChild(levelButton);
                 }
               };
 
