@@ -452,7 +452,7 @@ export default class Game {
     if (this.board) this.board.cleanup();
 
     this.soundPlayer.stopByTag("music");
-    this.soundPlayer.play("2PM-PM-Music.wav", true, 0.1, "music");
+    this.soundPlayer.play("2PM-PM-Music.mp3", true, 0.1, "music");
 
     new LevelBuilder(this);
   }

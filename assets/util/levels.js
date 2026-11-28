@@ -67,13 +67,13 @@ export const levelPreview = async (levelData) => {
 export const base = {
   data: {
     0: {
-      song: "Ludwigs-Lullaby-PM-Music.wav",
+      song: "Ludwigs-Lullaby-PM-Music.mp3",
       width: 6,
       tiles:
         "0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,grunt,0,0,mouse,0,0,0,0,0,0,0,0,0,0",
     },
     1: {
-      song: "2AM-PM-Music.wav",
+      song: "2AM-PM-Music.mp3",
       width: 3,
       tiles: "0,1,0,0,0,0,0,grunt,0,0,0,0,0,0,0,0,mouse,0,0,0,0",
     },

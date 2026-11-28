@@ -32,7 +32,7 @@ export default class SoundPlayer {
 
     const source = document.createElement("source");
     source.src = new URL(`assets/sounds/music/${audio}`, document.baseURI);
-    source.type = "audio/wav";
+    source.type = `audio/${audio.split(".")[1]}`;
 
     player.appendChild(source);
 
