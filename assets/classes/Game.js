@@ -6,14 +6,14 @@ import SoundPlayer from "./SoundPlayer.js";
 
 export default class Game {
   constructor(debug = false) {
-    this.soundPlayer = new SoundPlayer();
-    this.debug = debug;
-    this.screen = "menu";
-
     this.settings = {
       effects: 0.5,
       music: 0.1,
     };
+
+    this.soundPlayer = new SoundPlayer();
+    this.debug = debug;
+    this.screen = "menu";
 
     this.__keys = [];
     this.__hacks = {};
@@ -230,7 +230,7 @@ export default class Game {
       this.board = null;
     }
 
-    this.soundPlayer.playMusic("Loop2.mp3", true, 0.1, "music");
+    this.soundPlayer.playMusic("Loop2.mp3", true, this.settings.music, "music");
 
     document.body.innerHTML = `<main class="screen">
         <header>
@@ -464,7 +464,12 @@ export default class Game {
   loadLevelBuilder({}) {
     if (this.board) this.board.cleanup();
 
-    this.soundPlayer.playMusic("2PM-PM-Music.mp3", true, 0.1, "music");
+    this.soundPlayer.playMusic(
+      "2PM-PM-Music.mp3",
+      true,
+      this.settings.music,
+      "music",
+    );
 
     new LevelBuilder(this);
   }
