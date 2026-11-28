@@ -10,17 +10,17 @@ export default class SoundPlayer {
   stop(audio, inverse = false) {
     this.playing
       .filter((p) => (inverse ? p.audio !== audio : p.audio === audio))
-      .forEach((p) => p.player.stop());
+      .forEach((p) => p.player.pause());
   }
 
   stopAll() {
-    this.playing.forEach((p) => p.player.stop());
+    this.playing.forEach((p) => p.player.pause());
   }
 
   stopByTag(tag, inverse = false) {
     this.playing
       .filter((p) => (inverse ? p.tag !== tag : p.tag === tag))
-      .forEach((p) => p.player.stop());
+      .forEach((p) => p.player.pause());
   }
 
   play(audio, loop = false, volume = 0.5, tag) {
@@ -43,6 +43,10 @@ export default class SoundPlayer {
 
     player.addEventListener(
       "ended",
+      () => (this.playing = this.playing.filter((p) => p !== playing)),
+    );
+    player.addEventListener(
+      "pause",
       () => (this.playing = this.playing.filter((p) => p !== playing)),
     );
   }
