@@ -433,8 +433,9 @@ export default class Game {
 
     // Only modify the saved points value if the user managed to extract more points on this turn.
     if (
-      !currentLevelData ||
-      (currentLevelData && points > currentLevelData.points)
+      !this.packs[currentPack].custom &&
+      (!currentLevelData ||
+        (currentLevelData && points > currentLevelData.points))
     )
       this.save.levels[currentPack][currentLevel].points = points;
 
