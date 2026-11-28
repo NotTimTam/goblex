@@ -40,6 +40,18 @@ export default class Game {
     });
   }
 
+  get packs() {
+    const thisPacks = { ...packs };
+    const playerPack =
+      localStorage.getItem("goblex_player_levels") &&
+      JSON.parse(localStorage.getItem("goblex_player_levels"));
+
+    if (playerPack && Object.keys(playerPack).length)
+      thisPacks["player"] = { data: playerPack };
+
+    return thisPacks;
+  }
+
   saveGame() {
     if (!this.save) return;
 
@@ -271,14 +283,6 @@ export default class Game {
     // Build packs view
     const packsList = document.createElement("div");
     packsList.className = "packs-list";
-
-    this.packs = { ...packs };
-    const playerPack =
-      localStorage.getItem("goblex_player_levels") &&
-      JSON.parse(localStorage.getItem("goblex_player_levels"));
-
-    if (playerPack && Object.keys(playerPack).length)
-      this.packs["player"] = { data: playerPack };
 
     const loadPackView = (pack, packData) => {
       const packSave = this.save.levels[pack] || {};
