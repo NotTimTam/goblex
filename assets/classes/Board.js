@@ -177,6 +177,10 @@ export default class Board {
         };
 
         this.gameElement.appendChild(button);
+
+        // If the player only has one animal, we auto-select it.
+        const livingAnimals = this.animals.filter((f) => !f.dead);
+        if (livingAnimals.length === 1) livingAnimals[0].element.click();
       }
     }
   }
