@@ -10,6 +10,30 @@ export default class LevelBuilder {
     this.buildUI();
   }
 
+  set playerLevels(n) {
+    localStorage.setItem("goblex_player_levels", JSON.stringify(n));
+  }
+
+  get playerLevels() {
+    let levels = localStorage.getItem("goblex_player_levels");
+
+    if (levels) levels = JSON.parse(levels);
+    else levels = {};
+
+    return levels;
+  }
+
+  set levelIndex(n) {
+    this.__rawLevelIndex = n;
+  }
+
+  get levelIndex() {
+    if (this.__rawLevelIndex) return this.__rawLevelIndex;
+
+    this.__rawLevelIndex = Object.keys(this.playerLevels).length;
+    return this.__rawLevelIndex;
+  }
+
   get level() {
     return {
       width: this.size[0],
@@ -26,8 +50,6 @@ export default class LevelBuilder {
   }
 
   set size(n) {
-    console.log(n);
-
     const [oldWidth, oldHeight] = this.size;
     const previousTiles = this.tiles;
     const [width, height] = [
@@ -233,12 +255,12 @@ export default class LevelBuilder {
 
           {
             label: "Save",
-            onclick: () => {},
-          },
+            onclick: () => {
+              const levels = { ...this.playerLevels };
+              levels[this.levelIndex] = this.level;
 
-          {
-            label: "Save as",
-            onclick: () => {},
+              this.playerLevels = levels;
+            },
           },
 
           {
@@ -269,6 +291,11 @@ export default class LevelBuilder {
                 const tiles = parsed.tiles.split(",");
                 const newTiles = [];
 
+                this.size = [
+                  parsed.width,
+                  Math.floor(tiles.length / parsed.width),
+                ];
+
                 for (const i in tiles) {
                   const tile = tiles[i];
 
@@ -289,15 +316,10 @@ export default class LevelBuilder {
                 }
 
                 this.tiles = newTiles;
-                this.size = [
-                  parsed.width,
-                  Math.floor(tiles.length / parsed.width),
-                ];
+                this.size = this.size;
               } catch (err) {
                 alert("No valid level data in clipboard: " + err.message);
               }
-
-              console.log(data);
             },
           },
         ],
@@ -335,7 +357,7 @@ export default class LevelBuilder {
         dropdown.setAttribute("id", i);
         const buttonRect = contextButton.getBoundingClientRect();
         const menuRect = this.contextMenu.getBoundingClientRect();
-        dropdown.style.left = `${buttonRect.left - menuRect.left - 0.5}px`;
+        dropdown.style.left = `${buttonRect.left - menuRect.left}px`;
 
         dropdown.onclick = (e) => e.stopPropagation();
 
