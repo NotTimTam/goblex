@@ -257,7 +257,7 @@ export default class Game {
 
     this.board = new Board(this, {
       // delayGoblinTurn: false,
-      level: packs[pack].data[level],
+      level: this.packs[pack].data[level],
     });
   }
 
@@ -271,6 +271,11 @@ export default class Game {
     // Build packs view
     const packsList = document.createElement("div");
     packsList.className = "packs-list";
+
+    this.packs = { ...packs };
+    const playerPack = localStorage.getItem("goblex_player_levels");
+
+    if (playerPack) this.packs["player"] = { data: JSON.parse(playerPack) };
 
     const loadPackView = (pack, packData) => {
       const packSave = this.save.levels[pack] || {};
@@ -338,7 +343,7 @@ export default class Game {
       document.body.children[0].appendChild(back);
     };
 
-    Object.entries(packs)
+    Object.entries(this.packs)
       .filter(([_, d]) => (this.__hacks.unlockHiddenPacks ? true : !d.hidden))
       .forEach(([pack, packData]) => {
         const packButton = document.createElement("button");
@@ -348,6 +353,7 @@ export default class Game {
         const progressInPack = packSave ? Object.keys(packSave).length : 0;
 
         packButton.className = "pack default";
+        if (pack === "player") packButton.classList.add("player");
 
         packButton.innerHTML = `
           <h2>${pack}</h2>
@@ -384,7 +390,7 @@ export default class Game {
 
     const [currentPack, currentLevel] = this.save.level;
 
-    const nextLevel = packs[currentPack].data[currentLevel + 1];
+    const nextLevel = this.packs[currentPack].data[currentLevel + 1];
 
     if (nextLevel) this.loadLevel(currentPack, currentLevel + 1);
     else {
