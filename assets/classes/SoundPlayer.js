@@ -24,7 +24,14 @@ export default class SoundPlayer {
   }
 
   playMusic(audio, loop = false, volume = 0.1, tag) {
-    this.play(`/music/${audio}`, loop, volume, tag);
+    audio = `/music/${audio}`;
+
+    if (!this.isPlaying(audio)) {
+      this.stopByTag("music");
+
+      // Start playing music if it isn't already
+      this.play(audio, loop, volume, tag);
+    }
   }
 
   play(audio, loop = false, volume = 0.5, tag) {

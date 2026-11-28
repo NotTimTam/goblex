@@ -815,20 +815,12 @@ export default class Board {
 
     // Stop playing music
     if (this.__levelSource.song) {
-      if (!this.game.soundPlayer.isPlaying(this.__levelSource.song)) {
-        this.game.soundPlayer.stopByTag("music");
-
-        // Start playing music if it isn't already
-        this.game.soundPlayer.playMusic(
-          this.__levelSource.song,
-          true,
-          0.1,
-          "music",
-        );
-        this.logs.push(
-          `Now playing "${this.__levelSource.song.split("PM-Music.")[0].split("-").join(" ").trim()}" courtesy of Lud and Schlatts Musical Emporium`,
-        );
-      }
+      this.game.soundPlayer.playMusic(
+        this.__levelSource.song,
+        true,
+        0.1,
+        "music",
+      );
     } else {
       this.game.soundPlayer.stopByTag("music");
     }
