@@ -7,7 +7,7 @@ main.level-builder {
   flex-grow: 2;
   min-height: 0;
 
-  background-color: #727272;
+  background-color: #2f2f2f;
 }
 
 main.level-builder div.canvas-container {
@@ -257,4 +257,98 @@ body:has(main.level-builder) header.context-menu div.dropdown button {
   padding: 0.1rem 0.25rem;
 
   width: 100%;
+}
+
+/* Level dialog */
+body:has(main.level-builder) div.level-dialog {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 99;
+
+  width: 100%;
+  height: 100%;
+
+  backdrop-filter: blur(2px);
+  background-color: #15151571;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+body:has(main.level-builder) div.level-dialog div.dialog-inner {
+  border: 1px solid white;
+
+  backdrop-filter: blur(2px);
+  background-color: #15151571;
+
+  padding: 0.5rem;
+
+  display: flex;
+  flex-direction: column;
+
+  max-width: 100%;
+}
+
+body:has(main.level-builder) div.level-dialog div.dialog-inner div.levels {
+  display: flex;
+  flex-direction: row;
+
+  overflow-x: auto;
+
+  max-height: 75lvh;
+
+  gap: 3rem;
+
+  padding-inline: 1rem;
+  padding-block: 1rem;
+
+  width: 100%;
+}
+
+body:has(main.level-builder)
+  div.level-dialog
+  div.dialog-inner
+  div.levels
+  button.level {
+  width: max-content;
+  height: max-content;
+
+  gap: 0.25rem;
+  padding: 0.5rem;
+
+  flex-basis: 0;
+
+  display: grid;
+  grid-template-rows: min-content min-content;
+
+  justify-items: start;
+
+  transition: all 0.25s ease-in-out;
+}
+
+body:has(main.level-builder)
+  div.level-dialog
+  div.dialog-inner
+  div.levels
+  button.level
+  img {
+  image-rendering: pixelated;
+
+  transition: all 0.25s ease-in-out;
+}
+
+body:has(main.level-builder)
+  div.level-dialog
+  div.dialog-inner
+  div.levels
+  button.level:hover
+  img {
+  filter: invert(75%);
+}
+
+body:has(main.level-builder) div.level-dialog div.dialog-inner button.back {
+  align-self: flex-end;
 }

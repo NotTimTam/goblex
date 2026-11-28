@@ -241,26 +241,110 @@ export default class LevelBuilder {
           {
             label: "Open level",
             onclick: () => {
-              // const conf = this.tiles.length
-              //   ? confirm("Clear the board and reset? This cannot be undone.")
-              //   : true;
-              // if (conf) {
-              //   this.btns = [];
-              //   this.tiles = [];
-              //   this.currentTool = null;
-              //   this.buildUI();
-              // }
+              const popup = document.createElement("div");
+              popup.className = "level-dialog";
+              popup.innerHTML = `<div class="dialog-inner"><h2>Open level</h2><p>Right click levels to erase them.</p><div class="levels"></div></div>`;
+
+              popup.onclick = () => {
+                popup.remove();
+              };
+
+              popup.children[0].addEventListener("click", (e) =>
+                e.stopPropagation(),
+              );
+
+              const loadLevels = () => {
+                popup.children[0].children[2].innerHTML = null;
+
+                for (const [index, level] of Object.entries(
+                  this.playerLevels,
+                )) {
+                  const levelButton = document.createElement("button");
+                  levelButton.className = "level default";
+                  levelButton.innerHTML = `<p>PLAYER-${index}</p>`;
+                  levelButton.onclick = (e) => {
+                    const conf =
+                      !this.tiles.length ||
+                      confirm(
+                        "Opening this level will erase the current level. Make sure you save it first!",
+                      );
+
+                    if (!conf) return;
+
+                    popup.remove();
+
+                    const tiles = level.tiles.split(",");
+                    const newTiles = [];
+
+                    this.size = [
+                      level.width,
+                      Math.floor(tiles.length / level.width),
+                    ];
+
+                    for (const i in tiles) {
+                      const tile = tiles[i];
+
+                      if (tile === "0") continue;
+
+                      if (
+                        ![
+                          "1",
+                          "2",
+                          "3",
+                          ...Object.keys(animals),
+                          ...Object.keys(goblins),
+                        ].includes(tile)
+                      )
+                        throw new Error(`Invalid tile '${tile}'`);
+
+                      newTiles[i] = tile;
+                    }
+
+                    this.tiles = newTiles;
+                    this.size = this.size;
+                  };
+                  levelButton.oncontextmenu = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const conf = confirm(
+                      "Are you sure you want to delete this level?",
+                    );
+
+                    if (conf) {
+                      const newLevels = { ...this.playerLevels };
+                      delete newLevels[index];
+
+                      this.playerLevels = newLevels;
+                      loadLevels();
+                    }
+                  };
+
+                  popup.children[0].children[2].appendChild(levelButton);
+                }
+              };
+
+              loadLevels();
+
+              const back = document.createElement("button");
+              back.className = "default back";
+              back.innerHTML = "Cancel";
+              back.onclick = () => popup.remove();
+              popup.children[0].appendChild(back);
+
+              document.body.appendChild(popup);
             },
           },
 
           {
-            label: "Save",
+            label: "Save level",
             onclick: () => {
               const levels = { ...this.playerLevels };
               levels[this.levelIndex] = this.level;
 
               this.playerLevels = levels;
             },
+            disabled: () => !this.tiles.length,
           },
 
           {

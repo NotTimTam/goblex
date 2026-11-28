@@ -320,7 +320,7 @@ main.levels div.levels-list {
   display: flex;
   flex-direction: row;
 
-  overflow-y: auto;
+  overflow-x: auto;
 
   max-height: 75lvh;
 
