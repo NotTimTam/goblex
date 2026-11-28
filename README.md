@@ -18,3 +18,8 @@
 - Auto select animal on start of turn if only one is on the board.
 - Level validation
 - Pack importing from other players
+
+# Credits
+
+Lud and Schlatt's Musical Imporium
+Sonniss GameAudioGDC

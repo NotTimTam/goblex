@@ -23,7 +23,7 @@ export default class SoundPlayer {
       .forEach((p) => p.player.pause());
   }
 
-  playMusic(audio, loop = false, volume = 0.5, tag) {
+  playMusic(audio, loop = false, volume = 0.1, tag) {
     this.play(`/music/${audio}`, loop, volume, tag);
   }
 

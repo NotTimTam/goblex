@@ -108,6 +108,7 @@ export default class Goblin extends Creature {
       const { fromMove } = data;
 
       target.health -= this.attack;
+      this.board.game.soundPlayer.play("Hit1.mp3", false, 0.5, "effect");
 
       this.board.logs.push(
         `${fromMove ? "The" : "A"} goblin ${this.type} attacked ${fromMove ? "the " : "a "}${target.type} for ${this.attack}HP`,

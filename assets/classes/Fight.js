@@ -80,6 +80,8 @@ export default class Fight {
         const target = targets[i];
 
         target.health -= goblin.attack;
+        this.board.game.soundPlayer.play("Hit1.mp3", false, 0.5, "effect");
+
         this.graphics
           .querySelector(
             `button.animal[index="${this.animals.indexOf(target)}"] div.sprite`,
@@ -199,6 +201,7 @@ export default class Fight {
       }
     } else {
       creature.health -= this.animals[this.currentAnimal].attack;
+      this.board.game.soundPlayer.play("Hit1.mp3", false, 0.5, "effect");
 
       if (creature.health <= 0) this.board.points += creature.maxHealth;
 
