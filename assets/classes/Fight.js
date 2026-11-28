@@ -93,19 +93,6 @@ export default class Fight {
 
         if (target.health <= 0) {
           goblin.lastKill = true;
-          this.board.game.soundPlayer.play(
-            "Gore1.mp3",
-            false,
-            this.board.game.settings.effects,
-            "effect",
-          );
-        } else {
-          this.board.game.soundPlayer.play(
-            "Gore2.mp3",
-            false,
-            this.board.game.settings.effects,
-            "effect",
-          );
         }
 
         this.animateCreatures();
@@ -216,19 +203,6 @@ export default class Fight {
 
       if (creature.health <= 0) {
         this.board.points += creature.maxHealth;
-        this.board.game.soundPlayer.play(
-          "Gore1.mp3",
-          false,
-          this.board.game.settings.effects,
-          "effect",
-        );
-      } else {
-        this.board.game.soundPlayer.play(
-          "Gore2.mp3",
-          false,
-          this.board.game.settings.effects,
-          "effect",
-        );
       }
 
       this.graphics
