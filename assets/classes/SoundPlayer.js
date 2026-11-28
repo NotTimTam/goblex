@@ -23,13 +23,17 @@ export default class SoundPlayer {
       .forEach((p) => p.player.pause());
   }
 
+  playMusic(audio, loop = false, volume = 0.5, tag) {
+    this.play(`/music/${audio}`, loop, volume, tag);
+  }
+
   play(audio, loop = false, volume = 0.5, tag) {
     const player = document.createElement("audio");
     player.loop = loop;
     player.volume = Math.min(1, Math.max(0, volume));
 
     const source = document.createElement("source");
-    source.src = new URL(`assets/sounds/music/${audio}`, document.baseURI);
+    source.src = new URL(`assets/sounds/${audio}`, document.baseURI);
     source.type = `audio/${audio.split(".")[1]}`;
 
     player.appendChild(source);

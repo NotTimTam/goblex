@@ -53,7 +53,7 @@ export default class Game {
         data: Object.fromEntries(
           Object.entries(playerPack).map(([key, value]) => [
             key,
-            { song: "2AM-PM-Music.mp3", ...value },
+            { song: "We-Shop-Song-PM-Music.mp3", ...value },
           ]),
         ),
         custom: true,
@@ -224,8 +224,6 @@ export default class Game {
       this.board.cleanup();
       this.board = null;
     }
-
-    this.soundPlayer.stopByTag("music");
 
     document.body.innerHTML = `<main class="screen">
         <header>
@@ -460,7 +458,7 @@ export default class Game {
     if (this.board) this.board.cleanup();
 
     this.soundPlayer.stopByTag("music");
-    this.soundPlayer.play("2PM-PM-Music.mp3", true, 0.1, "music");
+    this.soundPlayer.playMusic("2PM-PM-Music.mp3", true, 0.1, "music");
 
     new LevelBuilder(this);
   }
