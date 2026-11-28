@@ -3,7 +3,9 @@ import { levelPreview } from "../util/levels.js";
 import Board from "./Board.js";
 
 export default class LevelBuilder {
-  constructor() {
+  constructor(game) {
+    this.game = game;
+
     this.btns = [];
     this.tiles = [];
     this.currentTool = null;
@@ -380,6 +382,7 @@ export default class LevelBuilder {
             },
             disabled: () => !this.tiles.length,
           },
+
           {
             label: "Paste level from clipboard",
             onclick: async () => {
@@ -430,6 +433,17 @@ export default class LevelBuilder {
               } catch (err) {
                 alert("No valid level data in clipboard: " + err.message);
               }
+            },
+          },
+
+          {
+            label: "Exit builder",
+            onclick: async () => {
+              const conf =
+                !this.tiles.length ||
+                confirm("Exit level builder without saving?");
+
+              if (conf) this.game.screen = "menu";
             },
           },
         ],

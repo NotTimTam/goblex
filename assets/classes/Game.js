@@ -439,6 +439,6 @@ export default class Game {
   loadLevelBuilder({}) {
     if (this.board) this.board.cleanup();
 
-    const levelBuilder = new LevelBuilder();
+    new LevelBuilder(this);
   }
 }

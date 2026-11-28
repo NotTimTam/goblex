@@ -9,7 +9,6 @@
 - MORE LEVELS!
 - Level/pack builder
   - Pack exporter
-  - In-game loading
   - Creature stats popup
 - Dialogue trees
 - Remove dead goblins/animals from the board.
