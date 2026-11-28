@@ -26,12 +26,33 @@ export default class LevelBuilder {
   }
 
   set size(n) {
-    this.__rawSize = [
+    console.log(n);
+
+    const [oldWidth, oldHeight] = this.size;
+    const previousTiles = this.tiles;
+    const [width, height] = [
       Math.max(1, Math.min(n[0] ?? 1, 24)),
       Math.max(1, Math.min(n[1] ?? 1, 24)),
     ];
-    this.canvas.style.gridTemplateColumns = `repeat(${this.__rawSize[0]}, 1fr)`;
-    this.canvas.style.gridTemplateRows = `repeat(${this.__rawSize[1]}, 1fr)`;
+    const remappedTiles = [];
+
+    if (oldWidth > 0) {
+      previousTiles.forEach((tile, oldIndex) => {
+        if (tile == null) return;
+
+        const x = oldIndex % oldWidth;
+        const y = Math.floor(oldIndex / oldWidth);
+        if (x >= width || y >= height || y >= oldHeight) return;
+
+        remappedTiles[y * width + x] = tile;
+      });
+    }
+
+    this.__rawSize = [width, height];
+    this.tiles = remappedTiles;
+
+    this.canvas.style.gridTemplateColumns = `repeat(${this.__rawSize[0]}, var(--tile-size))`;
+    this.canvas.style.gridTemplateRows = `repeat(${this.__rawSize[1]}, var(--tile-size))`;
 
     this.rebuildTiles();
 
@@ -42,6 +63,8 @@ export default class LevelBuilder {
       this.setTile(i);
     });
     this.currentTool = previousTool;
+
+    this.updateStage?.(this.centerScroll);
   }
 
   toIndex = (x, y) => y * this.size[0] + x;
@@ -50,7 +73,7 @@ export default class LevelBuilder {
   getTile(i, y) {
     if (y) i = this.toIndex(i, y);
 
-    return this.canvas.querySelector(`button.tile:nth-child(${i + 1})`);
+    return this.canvas.querySelectorAll("button.tile")[i] ?? null;
   }
 
   clearTile(i) {
@@ -99,7 +122,7 @@ export default class LevelBuilder {
   rebuildTiles() {
     const [width, height] = this.size;
 
-    this.canvas.innerHTML = null;
+    this.canvas.querySelectorAll("button.tile").forEach((t) => t.remove());
 
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
@@ -159,6 +182,8 @@ export default class LevelBuilder {
   }
 
   buildUI() {
+    this.canvasResizeObserver?.disconnect();
+
     if (this._outsideMenuHandler) {
       document.removeEventListener("pointerdown", this._outsideMenuHandler);
     }
@@ -380,7 +405,7 @@ export default class LevelBuilder {
       const newScale = Math.max(0.5, Math.min(4, oldScale + dir * 0.1));
       canvasWrapper.style.setProperty("--scale", newScale);
 
-      updateStage(() => {
+      this.updateStage(() => {
         const maxX = canvasContainer.scrollWidth - canvasContainer.clientWidth;
         const maxY =
           canvasContainer.scrollHeight - canvasContainer.clientHeight;
@@ -442,15 +467,13 @@ export default class LevelBuilder {
 
     this.canvas = document.createElement("div");
     this.canvas.className = "canvas";
-
-    // Populate
-    this.size = [7, 7];
+    this.canvas.style.setProperty("--tile-size", "32px");
 
     canvasWrapper.appendChild(this.canvas);
 
     const gutter = 512;
 
-    const updateStage = (afterLayout) => {
+    this.updateStage = (afterLayout) => {
       const scale =
         Number(canvasWrapper.style.getPropertyValue("--scale")) || 1;
 
@@ -462,15 +485,52 @@ export default class LevelBuilder {
       });
     };
 
-    const centerScroll = () => {
+    // Populate
+    this.size = [7, 7];
+
+    this.canvasResizeObserver = new ResizeObserver(() =>
+      this.updateStage(this.centerScroll),
+    );
+    this.canvasResizeObserver.observe(this.canvas);
+
+    this.centerScroll = () => {
       canvasContainer.scrollLeft =
         (canvasContainer.scrollWidth - canvasContainer.clientWidth) / 2;
       canvasContainer.scrollTop =
         (canvasContainer.scrollHeight - canvasContainer.clientHeight) / 2;
     };
 
-    updateStage(centerScroll);
-    window.addEventListener("resize", () => updateStage(centerScroll));
+    // Create resizer
+    const resizer = document.createElement("div");
+    resizer.className = "resizer";
+    this.canvas.appendChild(resizer);
+
+    const width = document.createElement("input");
+    width.value = this.size[0];
+    width.type = "number";
+    width.min = 1;
+    width.max = 24;
+    width.step = 1;
+    width.oninput = (e) => {
+      this.size = [+e.target.value, this.size[1]];
+    };
+
+    const divider = document.createElement("p");
+    divider.innerText = "\u00D7";
+
+    const height = document.createElement("input");
+    height.value = this.size[1];
+    height.type = "number";
+    height.min = 1;
+    height.max = 24;
+    height.step = 1;
+    height.oninput = (e) => {
+      this.size = [this.size[0], +e.target.value];
+    };
+
+    resizer.appendChild(width);
+    resizer.appendChild(divider);
+    resizer.appendChild(height);
 
     // Create tooling
     this.toolbar = document.createElement("div");

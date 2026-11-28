@@ -27,13 +27,45 @@ main.level-builder div.canvas-wrapper {
 main.level-builder div.canvas-wrapper div.canvas {
   background-color: #000;
   display: grid;
-  width: 256px;
-  height: 256px;
+  width: max-content;
+  height: max-content;
   gap: 4px;
   border: 1px solid #151515;
   padding: 0.25rem;
   scale: var(--scale, 1);
   transform-origin: center;
+  position: relative;
+}
+
+main.level-builder div.canvas-wrapper div.resizer {
+  display: flex;
+  flex-direction: row;
+
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+main.level-builder div.canvas-wrapper div.resizer input {
+  border-radius: 4px;
+  background-color: #151515;
+  width: 33.333px;
+
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+main.level-builder
+  div.canvas-wrapper
+  div.resizer
+  input::-webkit-outer-spin-button,
+main.level-builder
+  div.canvas-wrapper
+  div.resizer
+  input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 main.level-builder div.canvas button.tile {
@@ -41,6 +73,8 @@ main.level-builder div.canvas button.tile {
 
   width: 100%;
   height: 100%;
+
+  aspect-ratio: 1 / 1;
 }
 
 main.level-builder div.canvas button.tile.exit {
