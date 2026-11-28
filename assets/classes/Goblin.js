@@ -124,6 +124,13 @@ export default class Goblin extends Creature {
           this.board.game.settings.effects,
           "effect",
         );
+      } else {
+        this.board.game.soundPlayer.play(
+          "Gore2.mp3",
+          false,
+          this.board.game.settings.effects,
+          "effect",
+        );
       }
     } else if (move === "chase") {
       const { path } = data;

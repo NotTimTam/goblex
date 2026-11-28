@@ -99,6 +99,13 @@ export default class Fight {
             this.board.game.settings.effects,
             "effect",
           );
+        } else {
+          this.board.game.soundPlayer.play(
+            "Gore2.mp3",
+            false,
+            this.board.game.settings.effects,
+            "effect",
+          );
         }
 
         this.animateCreatures();
@@ -211,6 +218,13 @@ export default class Fight {
         this.board.points += creature.maxHealth;
         this.board.game.soundPlayer.play(
           "Gore1.mp3",
+          false,
+          this.board.game.settings.effects,
+          "effect",
+        );
+      } else {
+        this.board.game.soundPlayer.play(
+          "Gore2.mp3",
           false,
           this.board.game.settings.effects,
           "effect",
