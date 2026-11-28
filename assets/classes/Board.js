@@ -66,6 +66,8 @@ export default class Board {
 
   cleanup() {
     window.removeEventListener("resize", this.rerenderListener);
+
+    // Cleanup current song
   }
 
   calculateMaxTileSize() {
@@ -810,5 +812,18 @@ export default class Board {
 
     this.logs.push("Kill all goblins or move all animals to the exit.");
     this.turn = "player";
+
+    // Stop playing music
+    if (this.__levelSource.song) {
+      if (!this.game.soundPlayer.isPlaying(this.__levelSource.song)) {
+        // Start playing music if it isn't already
+        this.game.soundPlayer.play(this.__levelSource.song, true, 0.1, "music");
+        this.logs.push(
+          `Now playing "${this.__levelSource.song.split("PM-Music.")[0].split("-").join(" ").trim()}" courtesy of Lud and Schlatts Musical Emporium`,
+        );
+      }
+    } else {
+      this.game.soundPlayer.stopByTag("music");
+    }
   }
 }

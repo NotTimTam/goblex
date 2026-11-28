@@ -7,6 +7,7 @@
 - Settings menu
 - Point shop
 - MORE LEVELS!
+- Sound effects
 - Level/pack builder
   - Pack exporter
   - Creature stats popup

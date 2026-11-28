@@ -2,9 +2,11 @@ import Board from "./Board.js";
 import packs, { levelPreview } from "../util/levels.js";
 import { animals, goblins } from "../util/creatures.js";
 import LevelBuilder from "./LevelBuilder.js";
+import SoundPlayer from "./SoundPlayer.js";
 
 export default class Game {
   constructor(debug = false) {
+    this.soundPlayer = new SoundPlayer();
     this.debug = debug;
     this.screen = "menu";
 
@@ -214,6 +216,8 @@ export default class Game {
       this.board.cleanup();
       this.board = null;
     }
+
+    this.soundPlayer.stopByTag("music");
 
     document.body.innerHTML = `<main class="screen">
         <header>
@@ -431,7 +435,9 @@ export default class Game {
       w: true,
     };
 
-    // Only modify the saved points value if the user managed to extract more points on this turn.
+    // Only modify the saved points value if the
+    // user managed to extract more points on this turn,
+    // and the current pack isn't a custom one.
     if (
       !this.packs[currentPack].custom &&
       (!currentLevelData ||
@@ -444,6 +450,9 @@ export default class Game {
 
   loadLevelBuilder({}) {
     if (this.board) this.board.cleanup();
+
+    this.soundPlayer.stopByTag("music");
+    this.soundPlayer.play("2PM-PM-Music.wav", true, 0.1, "music");
 
     new LevelBuilder(this);
   }
