@@ -116,6 +116,11 @@ div.board button.tile.wall:not(.hidden) {
   background-size: 16px;
 }
 
+div.board button.tile.wall.hidden {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 div.board button.tile.dead span.sprite {
   opacity: 0.5;
 }
