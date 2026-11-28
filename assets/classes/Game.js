@@ -273,9 +273,12 @@ export default class Game {
     packsList.className = "packs-list";
 
     this.packs = { ...packs };
-    const playerPack = localStorage.getItem("goblex_player_levels");
+    const playerPack =
+      localStorage.getItem("goblex_player_levels") &&
+      JSON.parse(localStorage.getItem("goblex_player_levels"));
 
-    if (playerPack) this.packs["player"] = { data: JSON.parse(playerPack) };
+    if (playerPack && Object.keys(playerPack).length)
+      this.packs["player"] = { data: playerPack };
 
     const loadPackView = (pack, packData) => {
       const packSave = this.save.levels[pack] || {};
