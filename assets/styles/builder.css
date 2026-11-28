@@ -7,7 +7,7 @@ main.level-builder {
   flex-grow: 2;
   min-height: 0;
 
-  background-color: #292929;
+  background-color: #727272;
 }
 
 main.level-builder div.canvas-container {
@@ -25,6 +25,7 @@ main.level-builder div.canvas-wrapper {
 }
 
 main.level-builder div.canvas-wrapper div.canvas {
+  background-color: #000;
   display: grid;
   width: 256px;
   height: 256px;
@@ -113,7 +114,11 @@ main.level-builder div.toolbar div.creatures button.creature {
 
   outline: none !important;
 
-  transition: transform 0.15s ease-in-out;
+  transition: translate 0.15s ease-in-out;
+}
+
+main.level-builder div.toolbar div.creatures button.creature:hover {
+  translate: 0 -5px;
 }
 
 main.level-builder div.toolbar div.creatures button.creature.active {
@@ -183,9 +188,37 @@ body:has(main.level-builder) header.context-menu {
   padding: 0.2rem;
 
   background-color: #151515;
+
+  position: relative;
 }
 
 body:has(main.level-builder) header.context-menu button {
   text-transform: unset;
   padding: 0.25rem 0.75rem;
+}
+
+body:has(main.level-builder) header.context-menu div.dropdown {
+  position: absolute;
+  top: calc(100% - 0.2rem);
+
+  display: flex;
+  flex-direction: column;
+
+  width: max-content;
+
+  padding: 0.2rem;
+
+  background-color: #151515;
+  border: 0.5px solid #fff;
+}
+
+body:has(main.level-builder) header.context-menu div.dropdown button {
+  border: none;
+
+  width: max-content;
+
+  text-align: left;
+  padding: 0.1rem 0.25rem;
+
+  width: 100%;
 }

@@ -3,11 +3,22 @@ import Board from "./Board.js";
 
 export default class LevelBuilder {
   constructor() {
-    this.buildUI();
-
     this.btns = [];
     this.tiles = [];
     this.currentTool = null;
+
+    this.buildUI();
+  }
+
+  get level() {
+    return {
+      width: this.size[0],
+      tiles: "0"
+        .repeat(this.size[0] * this.size[1])
+        .split("")
+        .map((n, i) => this.tiles[i] || +n)
+        .join(","),
+    };
   }
 
   get size() {
@@ -23,6 +34,14 @@ export default class LevelBuilder {
     this.canvas.style.gridTemplateRows = `repeat(${this.__rawSize[1]}, 1fr)`;
 
     this.rebuildTiles();
+
+    const previousTool = this.currentTool;
+    this.tiles.forEach((tile, i) => {
+      if (tile == null) return;
+      this.currentTool = tile;
+      this.setTile(i);
+    });
+    this.currentTool = previousTool;
   }
 
   toIndex = (x, y) => y * this.size[0] + x;
@@ -44,6 +63,8 @@ export default class LevelBuilder {
   }
 
   setTile(i) {
+    if (this.currentTool === "loading") return;
+
     this.clearTile(i);
     const element = this.getTile(i);
 
@@ -138,6 +159,10 @@ export default class LevelBuilder {
   }
 
   buildUI() {
+    if (this._outsideMenuHandler) {
+      document.removeEventListener("pointerdown", this._outsideMenuHandler);
+    }
+
     document.body.innerHTML = `<main class="level-builder"></main>`;
 
     // Create context menu
@@ -145,12 +170,181 @@ export default class LevelBuilder {
     this.contextMenu.className = "context-menu";
     document.body.prepend(this.contextMenu);
 
-    const fileButton = document.createElement("button");
-    fileButton.className = "default";
-    fileButton.innerHTML = "File";
-    fileButton.disabled = true;
+    const buttons = [
+      {
+        label: "File",
+        menu: [
+          {
+            label: "New level",
+            onclick: () => {
+              const conf =
+                !this.tiles.length ||
+                confirm("Clear the board and reset? This cannot be undone.");
 
-    this.contextMenu.appendChild(fileButton);
+              if (conf) {
+                this.btns = [];
+                this.tiles = [];
+                this.currentTool = null;
+
+                this.buildUI();
+              }
+            },
+          },
+
+          {
+            label: "Open level",
+            onclick: () => {
+              // const conf = this.tiles.length
+              //   ? confirm("Clear the board and reset? This cannot be undone.")
+              //   : true;
+              // if (conf) {
+              //   this.btns = [];
+              //   this.tiles = [];
+              //   this.currentTool = null;
+              //   this.buildUI();
+              // }
+            },
+          },
+
+          {
+            label: "Save",
+            onclick: () => {},
+          },
+
+          {
+            label: "Save as",
+            onclick: () => {},
+          },
+
+          {
+            label: "Copy level to clipboard",
+            onclick: async () => {
+              await navigator.clipboard.writeText(JSON.stringify(this.level));
+            },
+            disabled: () => !this.tiles.length,
+          },
+          {
+            label: "Paste level from clipboard",
+            onclick: async () => {
+              const data = await navigator.clipboard.readText();
+
+              try {
+                const parsed = JSON.parse(data);
+
+                if (!parsed.width || typeof parsed.width !== "number")
+                  throw new Error(
+                    "Pasted level has no valid 'width' parameter",
+                  );
+
+                if (!parsed.tiles || typeof parsed.tiles !== "string")
+                  throw new Error(
+                    "Pasted level has no valid 'tiles' parameter",
+                  );
+
+                const tiles = parsed.tiles.split(",");
+                const newTiles = [];
+
+                for (const i in tiles) {
+                  const tile = tiles[i];
+
+                  if (tile === "0") continue;
+
+                  if (
+                    ![
+                      "1",
+                      "2",
+                      "3",
+                      ...Object.keys(animals),
+                      ...Object.keys(goblins),
+                    ].includes(tile)
+                  )
+                    throw new Error(`Invalid tile '${tile}'`);
+
+                  newTiles[i] = tile;
+                }
+
+                this.tiles = newTiles;
+                this.size = [
+                  parsed.width,
+                  Math.floor(tiles.length / parsed.width),
+                ];
+              } catch (err) {
+                alert("No valid level data in clipboard: " + err.message);
+              }
+
+              console.log(data);
+            },
+          },
+        ],
+      },
+    ];
+
+    for (const i in buttons) {
+      const button = buttons[i];
+
+      const contextButton = document.createElement("button");
+      contextButton.className = "default";
+      contextButton.innerHTML = button.label;
+
+      const closeMenu = () => {
+        contextButton.removeAttribute("aria-expanded");
+
+        const dropdown = this.contextMenu.querySelector(
+          `div.dropdown[id="${i}"]`,
+        );
+
+        if (dropdown) dropdown.remove();
+      };
+
+      this._outsideMenuHandler = (e) => {
+        if (!this.contextMenu.contains(e.target)) closeMenu();
+      };
+
+      document.addEventListener("pointerdown", this._outsideMenuHandler);
+
+      const buildMenu = () => {
+        contextButton.setAttribute("aria-expanded", true);
+
+        const dropdown = document.createElement("div");
+        dropdown.className = "dropdown";
+        dropdown.setAttribute("id", i);
+        const buttonRect = contextButton.getBoundingClientRect();
+        const menuRect = this.contextMenu.getBoundingClientRect();
+        dropdown.style.left = `${buttonRect.left - menuRect.left - 0.5}px`;
+
+        dropdown.onclick = (e) => e.stopPropagation();
+
+        for (const item of button.menu) {
+          const itemButton = document.createElement("button");
+          itemButton.className = "default";
+          itemButton.innerHTML = item.label;
+          itemButton.disabled = item.disabled && item.disabled();
+          itemButton.onclick = async (e) => {
+            try {
+              await item.onclick?.(e);
+            } finally {
+              closeMenu();
+            }
+          };
+
+          dropdown.appendChild(itemButton);
+        }
+
+        this.contextMenu.appendChild(dropdown);
+      };
+
+      contextButton.onclick = () => {
+        if (!contextButton.getAttribute("aria-expanded")) buildMenu();
+        else closeMenu();
+      };
+
+      contextButton.onmouseenter = () => {
+        // If more menus are added, here we would swap to this menu only if another menu is already open.
+        // if (!contextButton.ariaExpanded) buildMenu();
+      };
+
+      this.contextMenu.appendChild(contextButton);
+    }
 
     // Create canvas
     const canvasContainer = document.createElement("div");
@@ -291,7 +485,7 @@ export default class LevelBuilder {
         )}) `,
         backgroundSize: "400%",
         activator: (toolButton) => {
-          this.currentTool = "mouse";
+          this.currentTool = "loading";
 
           this.openCreatures("animals", animals, toolButton);
         },
@@ -303,7 +497,7 @@ export default class LevelBuilder {
         )})`,
         backgroundSize: "500%",
         activator: (toolButton) => {
-          this.currentTool = "grunt";
+          this.currentTool = "loading";
 
           this.openCreatures("goblins", goblins, toolButton);
         },

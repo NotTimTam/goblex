@@ -8,7 +8,7 @@
 - Point shop
 - MORE LEVELS!
 - Level/pack builder
-  - Level/pack exporter
+  - Pack exporter
   - In-game saving
   - Creature stats popup
 - Dialogue trees
