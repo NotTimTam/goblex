@@ -772,8 +772,10 @@ export default class Board {
           break;
 
         case 2:
+        case 3:
           const wall = this.getTile(i);
           wall.classList.toggle("wall", true);
+          if (n === 3) wall.classList.toggle("hidden", true);
           this.walls.push(i);
           break;
 

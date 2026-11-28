@@ -83,8 +83,8 @@ export default class LevelBuilder {
 
     const previousTool = this.currentTool;
     this.tiles.forEach((tile, i) => {
-      if (tile == null) return;
-      this.currentTool = tile;
+      if (tile === null) return;
+      this.currentTool = !isNaN(+tile) ? +tile : tile;
       this.setTile(i);
     });
     this.currentTool = previousTool;
@@ -326,6 +326,7 @@ export default class LevelBuilder {
 
                     this.tiles = newTiles;
                     this.size = this.size;
+                    this.levelIndex = index;
                   };
                   levelButton.oncontextmenu = (e) => {
                     e.preventDefault();

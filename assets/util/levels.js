@@ -18,20 +18,28 @@ export const levelPreview = async (levelData) => {
 
     const [x, y] = [i % levelData.width, Math.floor(i / levelData.width)];
 
-    ctx.fillStyle = "#cecece";
-    ctx.fillRect(x * SCALE, y * SCALE, SCALE - 1, SCALE - 1);
-
     switch (tile) {
       case 0:
+        ctx.fillStyle = "#cecece";
+        ctx.fillRect(x * SCALE, y * SCALE, SCALE - 1, SCALE - 1);
         ctx.fillStyle = "black";
         break;
       case 1:
+        ctx.fillStyle = "#cecece";
+        ctx.fillRect(x * SCALE, y * SCALE, SCALE - 1, SCALE - 1);
         ctx.fillStyle = "green";
         break;
       case 2:
+        ctx.fillStyle = "#cecece";
+        ctx.fillRect(x * SCALE, y * SCALE, SCALE - 1, SCALE - 1);
         ctx.fillStyle = "grey";
         break;
+      case 3:
+        ctx.fillStyle = "transparent";
+        break;
       default:
+        ctx.fillStyle = "#cecece";
+        ctx.fillRect(x * SCALE, y * SCALE, SCALE - 1, SCALE - 1);
         const creature = animals[tile] || goblins[tile];
         ctx.fillStyle = creature ? creature.color : "red";
         break;

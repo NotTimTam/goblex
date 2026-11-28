@@ -107,11 +107,13 @@ div.board button.tile.exit {
 }
 
 div.board button.tile.wall {
+  cursor: not-allowed;
+}
+
+div.board button.tile.wall:not(.hidden) {
   background-image: var(--wall-texture);
   background-repeat: repeat;
   background-size: 16px;
-
-  cursor: not-allowed;
 }
 
 div.board button.tile.dead span.sprite {
