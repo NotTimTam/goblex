@@ -47,7 +47,7 @@ export default class Game {
       JSON.parse(localStorage.getItem("goblex_player_levels"));
 
     if (playerPack && Object.keys(playerPack).length)
-      thisPacks["player"] = { data: playerPack };
+      thisPacks["player"] = { data: playerPack, custom: true };
 
     return thisPacks;
   }
@@ -360,6 +360,7 @@ export default class Game {
         const progressInPack = packSave ? Object.keys(packSave).length : 0;
 
         packButton.className = "pack default";
+        if (packData.custom) packButton.classList.add("custom");
         if (pack === "player") packButton.classList.add("player");
 
         packButton.innerHTML = `
