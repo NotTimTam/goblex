@@ -161,16 +161,7 @@ export default class Game {
           } else {
             this.save = slot;
 
-            const [currentPack, currentLevel] = this.save.level;
-
-            // If the player's current level was won on their last save, we go to the level selector.
-            if (
-              this.save.levels[currentPack] &&
-              this.save.levels[currentPack][currentLevel]?.w
-            )
-              this.screen = { name: "levels", from: "saves" };
-            // Otherwise, we go to that level.
-            else this.screen = { name: "level", level: this.save.level };
+            this.screen = { name: "levels", from: "saves" };
           }
         };
 
