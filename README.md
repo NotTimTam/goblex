@@ -11,6 +11,7 @@
 - Level/pack builder
   - Pack exporter
   - Creature stats popup
+  - Music options
 - Dialogue trees
 - Remove dead goblins/animals from the board.
 - Levels with unique shapes (not strictly rectangles)
