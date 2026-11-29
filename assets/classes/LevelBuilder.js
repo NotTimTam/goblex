@@ -37,6 +37,7 @@ export default class LevelBuilder {
       this.__rawLevelIndex = n;
     }
   }
+
   get levelIndex() {
     if (this.__rawLevelIndex !== undefined) return this.__rawLevelIndex;
 
