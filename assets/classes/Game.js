@@ -368,6 +368,7 @@ export default class Game {
 
         const levelUnlocked =
           packData.hidden ||
+          pack === "player" ||
           +index === 0 ||
           (packSave[+i - 1] && packSave[+i - 1].w);
         const levelCompleted = packSave && packSave[+i]?.w;
