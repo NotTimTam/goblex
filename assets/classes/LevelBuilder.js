@@ -28,13 +28,17 @@ export default class LevelBuilder {
   }
 
   set levelIndex(n) {
-    if (n === null)
-      this.__rawLevelIndex = Object.keys(this.playerLevels).length;
-    else this.__rawLevelIndex = n;
+    if (n === null) {
+      const indices = Object.keys(this.playerLevels)
+        .map(Number)
+        .filter(Number.isInteger);
+      this.__rawLevelIndex = indices.length ? Math.max(...indices) + 1 : 0;
+    } else {
+      this.__rawLevelIndex = n;
+    }
   }
-
   get levelIndex() {
-    if (this.__rawLevelIndex) return this.__rawLevelIndex;
+    if (this.__rawLevelIndex !== undefined) return this.__rawLevelIndex;
 
     this.__rawLevelIndex = Object.keys(this.playerLevels).length;
     return this.__rawLevelIndex;
