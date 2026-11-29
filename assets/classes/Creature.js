@@ -30,6 +30,9 @@ export default class Creature {
 
     if (this.dead) {
       if (this.board.removeDeadCreatures) {
+        this.board.addGhost(this);
+        this.board.removeCreature(this);
+      } else {
         this.element.classList.toggle("dead", true);
       }
     }

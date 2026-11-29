@@ -83,8 +83,7 @@ export default class Animal extends Creature {
   exit() {
     if (!this.board.exits.includes(this.i)) return;
 
-    this.board.creatures = this.board.creatures.filter((c) => c !== this);
-    this.clear();
+    this.board.removeCreature(this);
 
     this.board.escapes++;
     this.board.points += this.health;
