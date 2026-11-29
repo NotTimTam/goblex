@@ -181,7 +181,10 @@ export default class Board {
 
         // If the player only has one animal, we auto-select it.
         const livingAnimals = this.animals.filter((f) => !f.dead);
-        if (livingAnimals.length === 1) livingAnimals[0].element.click();
+        if (livingAnimals.length === 1) {
+          livingAnimals[0].element.click();
+          livingAnimals[0].element.focus();
+        }
       }
     }
   }
@@ -584,8 +587,8 @@ export default class Board {
           const element = this.getTile(tile);
           element.classList.remove("moveable");
           element.style.setProperty("--delay", null);
-          selectedElement.removeEventListener("blur", clearMove);
         });
+        selectedElement.removeEventListener("blur", clearMove);
       };
 
       moves.forEach((tile) => {
@@ -694,6 +697,14 @@ export default class Board {
           setupAttack(lastClick);
         } else {
           this.logs.push("Tile unreachable...");
+
+          // Clear the move
+          this.turnData.clearMove?.();
+          this.turnData.clearAttack?.();
+          this.turnData.clearMove = null;
+          this.turnData.clearAttack = null;
+          this.turnData.selectedAnimal = null;
+          this.__lastClick = null;
           return;
         }
       }
