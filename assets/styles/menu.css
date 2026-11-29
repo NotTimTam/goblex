@@ -37,7 +37,7 @@ main.screen::after {
 
 /* Layer A */
 main.screen::before {
-  background-image: url(/assets/images/animals/frog.png);
+  background-image: var(--url-a-1);
   animation:
     weeve var(--swap-cycle) infinite linear,
     fade var(--fade-time) infinite linear,
@@ -47,7 +47,7 @@ main.screen::before {
 
 /* Layer B: half a fade cycle out of phase */
 main.screen::after {
-  background-image: url(/assets/images/goblins/grunt.png);
+  background-image: var(--url-b-1);
   animation:
     weeve var(--swap-cycle) infinite linear,
     fade var(--fade-time) infinite linear calc(var(--fade-time) / -2),
@@ -90,43 +90,43 @@ main.screen::after {
 /* Swaps happen only inside each layer's invisible window */
 @keyframes bg-a {
   0% {
-    background-image: url(/assets/images/animals/bear.png);
+    background-image: var(--url-a-1);
   }
   15% {
-    background-image: url(/assets/images/animals/cat.png);
+    background-image: var(--url-a-2);
   }
   35% {
-    background-image: url(/assets/images/animals/chicken.png);
+    background-image: var(--url-a-3);
   }
   55% {
-    background-image: url(/assets/images/animals/frog.png);
+    background-image: var(--url-a-4);
   }
   75% {
-    background-image: url(/assets/images/animals/elephant.png);
+    background-image: var(--url-a-5);
   }
   95% {
-    background-image: url(/assets/images/animals/red_panda.png);
+    background-image: var(--url-a-6);
   }
 }
 
 @keyframes bg-b {
   0% {
-    background-image: url(/assets/images/goblins/archer.png);
+    background-image: var(--url-b-1);
   }
   5% {
-    background-image: url(/assets/images/goblins/assassin.png);
+    background-image: var(--url-b-2);
   }
   25% {
-    background-image: url(/assets/images/goblins/wizard.png);
+    background-image: var(--url-b-3);
   }
   45% {
-    background-image: url(/assets/images/goblins/vampire.png);
+    background-image: var(--url-b-4);
   }
   65% {
-    background-image: url(/assets/images/goblins/grunt.png);
+    background-image: var(--url-b-5);
   }
   85% {
-    background-image: url(/assets/images/goblins/king.png);
+    background-image: var(--url-b-6);
   }
 }
 
