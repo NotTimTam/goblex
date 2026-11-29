@@ -197,22 +197,26 @@ export default class Board {
     return this.creatures.filter((c) => c.creatureType === "animal");
   }
 
+  get livingAnimals() {
+    return this.animals.filter((a) => !a.dead);
+  }
+
   get goblins() {
     return this.creatures.filter((c) => c.creatureType === "goblin");
+  }
+
+  get livingGoblins() {
+    return this.goblins.filter((g) => !g.dead);
   }
 
   get endCondition() {
     /*
     WIN CONDITIONS:
-    - All animals have escaped.
-    or
-    - Some animals have escaped, and the rest are dead.
+    - One or more animals have escaped, and the rest (if any) are dead.
     or
     - All goblins are dead.
     */
-    if (!this.animals.length) return "win";
-
-    if (this.escapes && !this.animals.find((a) => !a.dead)) return "win";
+    if (this.escapes && !this.livingAnimals.length) return "win";
 
     if (!this.goblins.find((g) => !g.dead)) return "win";
 

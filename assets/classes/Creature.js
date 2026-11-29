@@ -27,6 +27,12 @@ export default class Creature {
     }
 
     this.__rawHealth = Math.min(Math.max(n, 0), this.maxHealth || Infinity);
+
+    if (this.dead) {
+      if (this.board.removeDeadCreatures) {
+        this.element.classList.toggle("dead", true);
+      }
+    }
   }
 
   get maxHealth() {
@@ -120,7 +126,5 @@ export default class Creature {
 
   genericAnimate() {
     this.healthbar.children[0].style.width = `${Math.max((this.health / this.maxHealth) * 100, 0)}%`;
-
-    if (this.dead) this.element.classList.toggle("dead", true);
   }
 }
