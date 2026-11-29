@@ -14,7 +14,6 @@
   - Level validation
   - Exit confirmations ONLY when unsaved changes
 - Dialogue trees
-- Levels with unique shapes (not strictly rectangles)
 - Pack importing from other players
 
 # Credits
