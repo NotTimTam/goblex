@@ -1,9 +1,17 @@
 import Board from "./Board.js";
-import packs from "../util/levels.js";
+import packs, { levelPreview } from "../util/levels.js";
 import { animals, goblins } from "../util/creatures.js";
+import LevelBuilder from "./LevelBuilder.js";
+import SoundPlayer from "./SoundPlayer.js";
 
 export default class Game {
   constructor(debug = false) {
+    this.settings = {
+      effects: 0.5,
+      music: 0.1,
+    };
+
+    this.soundPlayer = new SoundPlayer();
     this.debug = debug;
     this.screen = "menu";
 
@@ -39,6 +47,26 @@ export default class Game {
     });
   }
 
+  get packs() {
+    const thisPacks = { ...packs };
+    const playerPack =
+      localStorage.getItem("goblex_player_levels") &&
+      JSON.parse(localStorage.getItem("goblex_player_levels"));
+
+    if (playerPack && Object.keys(playerPack).length)
+      thisPacks["player"] = {
+        data: Object.fromEntries(
+          Object.entries(playerPack).map(([key, value]) => [
+            key,
+            { song: "We-Shop-Song-PM-Music.mp3", ...value },
+          ]),
+        ),
+        custom: true,
+      };
+
+    return thisPacks;
+  }
+
   saveGame() {
     if (!this.save) return;
 
@@ -69,12 +97,16 @@ export default class Game {
       case "menu":
         this.loadMenu();
         break;
+      case "level_builder":
+        this.loadLevelBuilder(rest || {});
+        break;
       case "levels":
         this.loadLevels(rest || {});
         break;
       case "level":
         this.loadLevel(...rest.level);
         break;
+
       default:
         this.loadError();
         break;
@@ -156,16 +188,7 @@ export default class Game {
           } else {
             this.save = slot;
 
-            const [currentPack, currentLevel] = this.save.level;
-
-            // If the player's current level was won on their last save, we go to the level selector.
-            if (
-              this.save.levels[currentPack] &&
-              this.save.levels[currentPack][currentLevel]?.w
-            )
-              this.screen = { name: "levels", from: "saves" };
-            // Otherwise, we go to that level.
-            else this.screen = { name: "level", level: this.save.level };
+            this.screen = { name: "levels", from: "saves" };
           }
         };
 
@@ -202,7 +225,12 @@ export default class Game {
   }
 
   loadMenu() {
-    if (this.board && !this.board.endCondition) return;
+    if (this.board) {
+      this.board.cleanup();
+      this.board = null;
+    }
+
+    this.soundPlayer.playMusic("Loop2.mp3", true, this.settings.music, "music");
 
     document.body.innerHTML = `<main class="screen">
         <header>
@@ -218,6 +246,12 @@ export default class Game {
         label: "play",
         action: () => {
           this.screen = "saves";
+        },
+      },
+      {
+        label: "level builder",
+        action: () => {
+          this.screen = "level_builder";
         },
       },
       {
@@ -252,63 +286,7 @@ export default class Game {
 
     this.board = new Board(this, {
       // delayGoblinTurn: false,
-      level: packs[pack].data[level],
-    });
-  }
-
-  buildLevelPreview(levelData) {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    const tiles = levelData.tiles.split(",");
-
-    const SCALE = 32;
-
-    ctx.canvas.width = levelData.width * SCALE - 1;
-    ctx.canvas.height = Math.floor(tiles.length / levelData.width) * SCALE - 1;
-
-    ctx.lineWidth = 1;
-
-    tiles.forEach((tile, i) => {
-      tile = isNaN(tile) ? tile.trim() : +tile;
-
-      const [x, y] = [i % levelData.width, Math.floor(i / levelData.width)];
-
-      ctx.fillStyle = "#cecece";
-      ctx.fillRect(x * SCALE, y * SCALE, SCALE - 1, SCALE - 1);
-
-      switch (tile) {
-        case 0:
-          ctx.fillStyle = "black";
-          break;
-        case 1:
-          ctx.fillStyle = "green";
-          break;
-        case 2:
-          ctx.fillStyle = "grey";
-          break;
-        default:
-          const creature = animals[tile] || goblins[tile];
-          ctx.fillStyle = creature ? creature.color : "red";
-          break;
-      }
-
-      ctx.fillRect(x * SCALE + 1, y * SCALE + 1, SCALE - 3, SCALE - 3);
-    });
-
-    return new Promise((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (!blob) return reject(new Error("Failed to create blob"));
-
-        const url = URL.createObjectURL(blob);
-        const img = document.createElement("img");
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          resolve(img);
-        };
-        img.onerror = reject;
-        img.src = url;
-      }, "image/png");
+      level: this.packs[pack].data[level],
     });
   }
 
@@ -375,7 +353,7 @@ export default class Game {
         levelList.appendChild(levelButton);
 
         setTimeout(async () => {
-          levelButton.appendChild(await this.buildLevelPreview(level));
+          levelButton.appendChild(await levelPreview(level));
         }, 0);
       }
 
@@ -389,7 +367,7 @@ export default class Game {
       document.body.children[0].appendChild(back);
     };
 
-    Object.entries(packs)
+    Object.entries(this.packs)
       .filter(([_, d]) => (this.__hacks.unlockHiddenPacks ? true : !d.hidden))
       .forEach(([pack, packData]) => {
         const packButton = document.createElement("button");
@@ -399,6 +377,8 @@ export default class Game {
         const progressInPack = packSave ? Object.keys(packSave).length : 0;
 
         packButton.className = "pack default";
+        if (packData.custom) packButton.classList.add("custom");
+        if (pack === "player") packButton.classList.add("player");
 
         packButton.innerHTML = `
           <h2>${pack}</h2>
@@ -435,7 +415,7 @@ export default class Game {
 
     const [currentPack, currentLevel] = this.save.level;
 
-    const nextLevel = packs[currentPack].data[currentLevel + 1];
+    const nextLevel = this.packs[currentPack].data[currentLevel + 1];
 
     if (nextLevel) this.loadLevel(currentPack, currentLevel + 1);
     else {
@@ -468,13 +448,29 @@ export default class Game {
       w: true,
     };
 
-    // Only modify the saved points value if the user managed to extract more points on this turn.
+    // Only modify the saved points value if the
+    // user managed to extract more points on this turn,
+    // and the current pack isn't a custom one.
     if (
-      !currentLevelData ||
-      (currentLevelData && points > currentLevelData.points)
+      !this.packs[currentPack].custom &&
+      (!currentLevelData ||
+        (currentLevelData && points > currentLevelData.points))
     )
       this.save.levels[currentPack][currentLevel].points = points;
 
     this.saveGame();
+  }
+
+  loadLevelBuilder({}) {
+    if (this.board) this.board.cleanup();
+
+    this.soundPlayer.playMusic(
+      "2PM-PM-Music.mp3",
+      true,
+      this.settings.music,
+      "music",
+    );
+
+    new LevelBuilder(this);
   }
 }

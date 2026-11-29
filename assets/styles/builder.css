@@ -1,0 +1,354 @@
+body:has(main.level-builder) {
+  display: flex;
+  flex-direction: column;
+}
+
+main.level-builder {
+  flex-grow: 2;
+  min-height: 0;
+
+  background-color: #2f2f2f;
+}
+
+main.level-builder div.canvas-container {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: 0;
+}
+
+main.level-builder div.canvas-wrapper {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+main.level-builder div.canvas-wrapper div.canvas {
+  background-color: #000;
+  display: grid;
+  width: max-content;
+  height: max-content;
+  gap: 4px;
+  border: 1px solid #151515;
+  padding: 0.25rem;
+  scale: var(--scale, 1);
+  transform-origin: center;
+  position: relative;
+}
+
+main.level-builder div.canvas-wrapper div.resizer {
+  display: flex;
+  flex-direction: row;
+
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+main.level-builder div.canvas-wrapper div.resizer input {
+  border-radius: 4px;
+  background-color: #151515;
+  width: 33.333px;
+
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+main.level-builder
+  div.canvas-wrapper
+  div.resizer
+  input::-webkit-outer-spin-button,
+main.level-builder
+  div.canvas-wrapper
+  div.resizer
+  input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+main.level-builder div.canvas button.tile {
+  border: 0.5px solid #fff;
+
+  width: 100%;
+  height: 100%;
+
+  aspect-ratio: 1 / 1;
+}
+
+main.level-builder div.canvas button.tile.exit {
+  border-color: #559955;
+  background-color: #5599553c;
+}
+
+main.level-builder div.canvas button.tile.wall:not(.hidden) {
+  background: var(--icon);
+  background-size: 50%;
+}
+
+main.level-builder div.canvas button.tile.creature {
+  background: var(--icon);
+  image-rendering: pixelated;
+}
+
+main.level-builder div.canvas button.tile.animals {
+  background-size: 400%;
+}
+main.level-builder div.canvas button.tile.goblins {
+  background-size: 500%;
+}
+
+main.level-builder div.canvas button.tile.wall.hidden {
+  border-color: transparent;
+}
+
+main.level-builder div.canvas button.tile:hover {
+  border-color: var(--accent) !important;
+  background-color: #151515;
+}
+
+/* Toolbar */
+main.level-builder div.toolbar {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+
+  display: flex;
+  flex-direction: row;
+  gap: 0.25rem;
+
+  transform: translateX(-50%);
+
+  padding-bottom: 0.75rem;
+}
+
+main.level-builder div.toolbar div.creatures {
+  position: absolute;
+  bottom: 100%;
+  left: 0%;
+
+  width: 100%;
+
+  padding-bottom: 1.5rem;
+}
+
+main.level-builder div.toolbar div.creatures button.creature {
+  border: 1px solid white;
+
+  image-rendering: pixelated;
+
+  display: inline;
+
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+
+  margin: 0.1rem;
+
+  outline: none !important;
+
+  transition: translate 0.15s ease-in-out;
+}
+
+main.level-builder div.toolbar div.creatures button.creature:hover {
+  translate: 0 -5px;
+}
+
+main.level-builder div.toolbar div.creatures button.creature.active {
+  border-color: gold;
+  border-width: 2px;
+
+  transform: translate(-4px, -8px) rotate(-5deg);
+}
+
+main.level-builder div.toolbar::before {
+  position: absolute;
+  bottom: 0;
+  left: calc(-25% * 0.5);
+  z-index: -1;
+
+  content: "";
+  background-color: #151515;
+  width: 125%;
+  height: 50%;
+
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
+}
+
+main.level-builder div.toolbar button.tool {
+  border: 1px solid white;
+
+  background: var(--icon);
+  background-color: #292929;
+  image-rendering: pixelated;
+
+  width: 50px;
+  height: 50px;
+
+  outline: none !important;
+
+  transition: transform 0.15s ease-in-out;
+}
+
+main.level-builder div.toolbar button.tool.active {
+  border-color: gold;
+  border-width: 2px;
+
+  transform: translate(-4px, -8px) rotate(-5deg);
+}
+
+main.level-builder div.toolbar button.tool.active:nth-child(even) {
+  transform: translate(4px, -8px) rotate(5deg);
+}
+
+main.level-builder div.toolbar button.tool:hover {
+  border-color: dodgerblue;
+}
+
+/* Tooltip */
+main.level-builder p.tooltip {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+
+  margin: 0 0 0.5rem 0.5rem;
+}
+
+/* Context menu */
+body:has(main.level-builder) header.context-menu {
+  width: 100%;
+  padding: 0.2rem;
+
+  background-color: #151515;
+
+  position: relative;
+
+  z-index: 2;
+}
+
+body:has(main.level-builder) header.context-menu button {
+  text-transform: unset;
+  padding: 0.25rem 0.75rem;
+}
+
+body:has(main.level-builder) header.context-menu div.dropdown {
+  position: absolute;
+  top: calc(100% - 0.2rem - 1px);
+
+  display: flex;
+  flex-direction: column;
+
+  width: max-content;
+
+  padding: 0.2rem;
+
+  background-color: #151515;
+  border: 0.5px solid #fff;
+}
+
+body:has(main.level-builder) header.context-menu div.dropdown button {
+  border: none;
+
+  width: max-content;
+
+  text-align: left;
+  padding: 0.1rem 0.25rem;
+
+  width: 100%;
+}
+
+/* Level dialog */
+body:has(main.level-builder) div.level-dialog {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 99;
+
+  width: 100%;
+  height: 100%;
+
+  backdrop-filter: blur(2px);
+  background-color: #15151571;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+body:has(main.level-builder) div.level-dialog div.dialog-inner {
+  border: 1px solid white;
+
+  backdrop-filter: blur(2px);
+  background-color: #15151571;
+
+  padding: 0.5rem;
+
+  display: flex;
+  flex-direction: column;
+
+  max-width: 100%;
+}
+
+body:has(main.level-builder) div.level-dialog div.dialog-inner div.levels {
+  display: flex;
+  flex-direction: row;
+
+  overflow-x: auto;
+
+  max-height: 75lvh;
+
+  gap: 3rem;
+
+  padding-inline: 1rem;
+  padding-block: 1rem;
+
+  width: 100%;
+}
+
+body:has(main.level-builder)
+  div.level-dialog
+  div.dialog-inner
+  div.levels
+  button.level {
+  width: max-content;
+  height: max-content;
+
+  gap: 0.25rem;
+  padding: 0.5rem;
+
+  flex-basis: 0;
+
+  display: grid;
+  grid-template-rows: min-content min-content;
+
+  justify-items: start;
+
+  transition: all 0.25s ease-in-out;
+}
+
+body:has(main.level-builder)
+  div.level-dialog
+  div.dialog-inner
+  div.levels
+  button.level
+  img {
+  image-rendering: pixelated;
+
+  transition: all 0.25s ease-in-out;
+}
+
+body:has(main.level-builder)
+  div.level-dialog
+  div.dialog-inner
+  div.levels
+  button.level:hover
+  img {
+  filter: invert(75%);
+}
+
+body:has(main.level-builder) div.level-dialog div.dialog-inner button.back {
+  align-self: flex-end;
+}

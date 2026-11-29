@@ -27,6 +27,15 @@ export default class Creature {
     }
 
     this.__rawHealth = Math.min(Math.max(n, 0), this.maxHealth || Infinity);
+
+    if (this.dead) {
+      if (this.board.removeDeadCreatures) {
+        this.board.addGhost(this);
+        this.board.removeCreature(this);
+      } else {
+        this.element.classList.toggle("dead", true);
+      }
+    }
   }
 
   get maxHealth() {
@@ -81,6 +90,9 @@ export default class Creature {
     this.element.removeAttribute("type");
     this.element.classList.toggle("dead", false);
     this.element.innerHTML = null;
+
+    // If the tile is an exit, swap it back to display as such.
+    this.board.restoreExit(this.i);
   }
 
   get healthbar() {
@@ -98,16 +110,17 @@ export default class Creature {
   }
 
   graphic() {
-    const url = new URL(
-      `assets/images/${this.creatureType}s/${this.type}.png`,
-      document.baseURI,
-    );
-
     this.element.setAttribute("type", this.creatureType);
 
     const sprite = document.createElement("span");
     sprite.className = "sprite";
+
+    const url = new URL(
+      `assets/images/${this.creatureType}s/${this.type}.png`,
+      document.baseURI,
+    );
     sprite.style.backgroundImage = `url("${url}")`;
+
     sprite.style.viewTransitionName = `creature-sprite-${this.id}`;
     this.element.appendChild(sprite);
 
@@ -116,7 +129,5 @@ export default class Creature {
 
   genericAnimate() {
     this.healthbar.children[0].style.width = `${Math.max((this.health / this.maxHealth) * 100, 0)}%`;
-
-    if (this.dead) this.element.classList.toggle("dead", true);
   }
 }

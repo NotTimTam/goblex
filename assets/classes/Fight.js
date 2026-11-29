@@ -80,6 +80,7 @@ export default class Fight {
         const target = targets[i];
 
         target.health -= goblin.attack;
+
         this.graphics
           .querySelector(
             `button.animal[index="${this.animals.indexOf(target)}"] div.sprite`,
@@ -200,7 +201,9 @@ export default class Fight {
     } else {
       creature.health -= this.animals[this.currentAnimal].attack;
 
-      if (creature.health <= 0) this.board.points += creature.maxHealth;
+      if (creature.health <= 0) {
+        this.board.points += creature.maxHealth;
+      }
 
       this.graphics
         .querySelector(

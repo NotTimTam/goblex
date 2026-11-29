@@ -4,14 +4,18 @@ import { animals as animalTypes } from "../util/creatures.js";
 import Logs from "./Logs.js";
 import Fight from "./Fight.js";
 import { getRandom, logs } from "../util/dialogue.js";
+import Ghost from "./Ghost.js";
 
 export default class Board {
+  static wallTexture = `url("data:image/svg+xml,%3Csvg width='40' height='12' viewBox='0 0 40 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 6.172L6.172 0h5.656L0 11.828V6.172zm40 5.656L28.172 0h5.656L40 6.172v5.656zM6.172 12l12-12h3.656l12 12h-5.656L20 3.828 11.828 12H6.172zm12 0L20 10.172 21.828 12h-3.656z' fill='%239c92ac' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E")`;
+
   /**
    * @param {*} config
    * @param {*} config.level
    * @param {Array<number>} config.level.tiles
    * @param {number} config.level.width
    * @param {boolean} config.delayGoblinTurn
+   * @param {boolean} config.removeDeadCreatures
    */
   constructor(game, config) {
     const {
@@ -19,12 +23,14 @@ export default class Board {
       level: { width, tiles },
 
       delayGoblinTurn = true,
+      removeDeadCreatures = true,
     } = config;
 
     this.game = game;
     this.__levelSource = level;
 
     this.delayGoblinTurn = delayGoblinTurn;
+    this.removeDeadCreatures = removeDeadCreatures;
 
     this.level =
       typeof tiles === "string"
@@ -33,6 +39,7 @@ export default class Board {
     this.size = this.level.length;
 
     this.gameElement = document.querySelector("main.game");
+    this.gameElement.style.setProperty("--wall-texture", Board.wallTexture);
     this.turnDisplay = this.gameElement.querySelector("p.turn-display");
     this.board = this.gameElement.querySelector("div.board");
     this.width = width;
@@ -49,6 +56,7 @@ export default class Board {
     this.escapes = 0;
     this.walls = [];
     this.creatures = [];
+    this.ghosts = [];
 
     this.logs = new Logs();
 
@@ -172,6 +180,13 @@ export default class Board {
         };
 
         this.gameElement.appendChild(button);
+
+        // If the player only has one animal, we auto-select it.
+        const livingAnimals = this.animals.filter((f) => !f.dead);
+        if (livingAnimals.length === 1) {
+          livingAnimals[0].element.click();
+          livingAnimals[0].element.focus();
+        }
       }
     }
   }
@@ -184,22 +199,26 @@ export default class Board {
     return this.creatures.filter((c) => c.creatureType === "animal");
   }
 
+  get livingAnimals() {
+    return this.animals.filter((a) => !a.dead);
+  }
+
   get goblins() {
     return this.creatures.filter((c) => c.creatureType === "goblin");
+  }
+
+  get livingGoblins() {
+    return this.goblins.filter((g) => !g.dead);
   }
 
   get endCondition() {
     /*
     WIN CONDITIONS:
-    - All animals have escaped.
-    or
-    - Some animals have escaped, and the rest are dead.
+    - One or more animals have escaped, and the rest (if any) are dead.
     or
     - All goblins are dead.
     */
-    if (!this.animals.length) return "win";
-
-    if (this.escapes && !this.animals.find((a) => !a.dead)) return "win";
+    if (this.escapes && !this.livingAnimals.length) return "win";
 
     if (!this.goblins.find((g) => !g.dead)) return "win";
 
@@ -255,15 +274,51 @@ export default class Board {
     return this.board.querySelector(`button.tile:nth-child(${i + 1})`);
   }
 
+  restoreExit(i) {
+    if (!this.exits.includes(i)) return;
+
+    const exit = this.getTile(i);
+
+    const url = new URL(`assets/images/exit.png`, document.baseURI);
+    exit.style.backgroundImage = `url("${url}")`;
+  }
+
   getCreature(i, y) {
     if (y) i = this.toIndex(i, y);
 
     return this.creatures.find((x) => x.i === i);
   }
 
+  removeCreature(creature) {
+    creature.clear();
+
+    this.creatures = this.creatures.filter((c) => c !== creature);
+  }
+
+  addGhost(creature) {
+    const rect = creature.element.getBoundingClientRect();
+
+    this.ghosts.push(
+      new Ghost(
+        this,
+        rect.left,
+        rect.top,
+        creature.creatureType,
+        creature.type,
+      ),
+    );
+  }
+
   moveCreature(creature, destination) {
     const updatePosition = () => {
       creature.i = destination;
+
+      this.game.soundPlayer.play(
+        "Move1.mp3",
+        false,
+        this.game.settings.effects,
+        "effect",
+      );
 
       if (this.turnData?.clearAttack) this.turnData.clearAttack();
     };
@@ -497,6 +552,13 @@ export default class Board {
   }
 
   async triggerAttack(attacker, creature) {
+    this.game.soundPlayer.play(
+      "UI1.mp3",
+      false,
+      this.game.settings.effects,
+      "effect",
+    );
+
     if (
       attacker.creatureType !== "animal" ||
       creature.creatureType !== "goblin"
@@ -551,8 +613,8 @@ export default class Board {
           const element = this.getTile(tile);
           element.classList.remove("moveable");
           element.style.setProperty("--delay", null);
-          selectedElement.removeEventListener("blur", clearMove);
         });
+        selectedElement.removeEventListener("blur", clearMove);
       };
 
       moves.forEach((tile) => {
@@ -561,7 +623,7 @@ export default class Board {
 
         const distance = this.distance(creature.i, tile, "chebyshev");
 
-        element.style.setProperty("--delay", `${distance * 100}ms`);
+        element.style.setProperty("--delay", `${distance * 50}ms`);
       });
 
       this.turnData.clearMove = clearMove;
@@ -661,6 +723,14 @@ export default class Board {
           setupAttack(lastClick);
         } else {
           this.logs.push("Tile unreachable...");
+
+          // Clear the move
+          this.turnData.clearMove?.();
+          this.turnData.clearAttack?.();
+          this.turnData.clearMove = null;
+          this.turnData.clearAttack = null;
+          this.turnData.selectedAnimal = null;
+          this.__lastClick = null;
           return;
         }
       }
@@ -714,6 +784,10 @@ export default class Board {
           onclick: () => this.pause(),
         },
         {
+          label: "restart",
+          onclick: () => this.game.resetLevel(),
+        },
+        {
           label: "levels",
           onclick: () => (this.game.screen = "levels"),
         },
@@ -761,12 +835,16 @@ export default class Board {
           const exit = this.getTile(i);
 
           exit.classList.toggle("exit", true);
+          const url = new URL(`assets/images/exit.png`, document.baseURI);
+          exit.style.backgroundImage = `url("${url}")`;
           this.exits.push(i);
           break;
 
         case 2:
+        case 3:
           const wall = this.getTile(i);
           wall.classList.toggle("wall", true);
+          if (n === 3) wall.classList.toggle("hidden", true);
           this.walls.push(i);
           break;
 
@@ -801,5 +879,17 @@ export default class Board {
 
     this.logs.push("Kill all goblins or move all animals to the exit.");
     this.turn = "player";
+
+    // Stop playing music
+    if (this.__levelSource.song) {
+      this.game.soundPlayer.playMusic(
+        this.__levelSource.song,
+        true,
+        0.1,
+        "music",
+      );
+    } else {
+      this.game.soundPlayer.stopByTag("music");
+    }
   }
 }
