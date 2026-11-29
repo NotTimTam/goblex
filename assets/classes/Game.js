@@ -1,6 +1,5 @@
 import Board from "./Board.js";
 import packs, { levelPreview } from "../util/levels.js";
-import { animals, goblins } from "../util/creatures.js";
 import LevelBuilder from "./LevelBuilder.js";
 import SoundPlayer from "./SoundPlayer.js";
 
@@ -239,7 +238,40 @@ export default class Game {
         </header>
     </main>`;
 
+    const images = {
+      a: [
+        "assets/images/animals/bear.png",
+        "assets/images/animals/cat.png",
+        "assets/images/animals/chicken.png",
+        "assets/images/animals/frog.png",
+        "assets/images/animals/elephant.png",
+        "assets/images/animals/red_panda.png",
+      ],
+      b: [
+        "assets/images/goblins/archer.png",
+        "assets/images/goblins/assassin.png",
+        "assets/images/goblins/wizard.png",
+        "assets/images/goblins/vampire.png",
+        "assets/images/goblins/grunt.png",
+        "assets/images/goblins/king.png",
+      ],
+    };
+
     const main = document.body.querySelector("main.screen");
+
+    for (const index in images.a) {
+      main.style.setProperty(
+        `--url-a-${+index + 1}`,
+        `url(${new URL(images.a[+index], document.baseURI)})`,
+      );
+    }
+
+    for (const index in images.b) {
+      main.style.setProperty(
+        `--url-b-${+index + 1}`,
+        `url(${new URL(images.b[+index], document.baseURI)})`,
+      );
+    }
 
     const buttons = [
       {
