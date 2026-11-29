@@ -48,22 +48,56 @@ export default class Game {
 
   get packs() {
     const thisPacks = { ...packs };
-    const playerPack =
-      localStorage.getItem("goblex_player_levels") &&
-      JSON.parse(localStorage.getItem("goblex_player_levels"));
 
-    if (playerPack && Object.keys(playerPack).length)
-      thisPacks["player"] = {
+    const playerPack = this.validatePlayerPack();
+
+    if (playerPack) thisPacks.player = playerPack;
+
+    return thisPacks;
+  }
+
+  validatePlayerPack() {
+    const playerPackKey = "goblex_player_levels";
+    const storedPlayerPack = localStorage.getItem(playerPackKey);
+    const playerPack = storedPlayerPack ? JSON.parse(storedPlayerPack) : null;
+
+    if (playerPack && Object.keys(playerPack).length) {
+      const entries = Object.entries(playerPack);
+      const numericEntries = entries
+        .filter(([key]) => /^(0|[1-9]\d*)$/.test(key))
+        .sort(([a], [b]) => Number(a) - Number(b));
+      const otherEntries = entries.filter(
+        ([key]) => !/^(0|[1-9]\d*)$/.test(key),
+      );
+
+      const normalizedPlayerPack = Object.fromEntries(
+        [...numericEntries, ...otherEntries].map(([, value], index) => [
+          String(index),
+          value,
+        ]),
+      );
+      const needsNormalization = entries.some(
+        ([key], index) => key !== String(index),
+      );
+
+      if (needsNormalization)
+        localStorage.setItem(
+          playerPackKey,
+          JSON.stringify(normalizedPlayerPack),
+        );
+
+      return {
         data: Object.fromEntries(
-          Object.entries(playerPack).map(([key, value]) => [
+          Object.entries(normalizedPlayerPack).map(([key, value]) => [
             key,
             { song: "We-Shop-Song-PM-Music.mp3", ...value },
           ]),
         ),
         custom: true,
       };
+    }
 
-    return thisPacks;
+    return null;
   }
 
   saveGame() {
@@ -368,6 +402,7 @@ export default class Game {
 
         const levelUnlocked =
           packData.hidden ||
+          pack === "player" ||
           +index === 0 ||
           (packSave[+i - 1] && packSave[+i - 1].w);
         const levelCompleted = packSave && packSave[+i]?.w;
@@ -419,6 +454,8 @@ export default class Game {
         if (progressInPack === numLevels && numLevels > 0) {
           packButton.classList.toggle("completed", true);
           packButton.innerHTML += `<p>Completed ${numLevels} level${numLevels === 1 ? "" : "s"}!</p>`;
+        } else if (pack === "player") {
+          packButton.innerHTML += `<p>${numLevels} level${numLevels === 1 ? "" : "s"}</p>`;
         } else {
           packButton.innerHTML += `<p>${progressInPack} / ${numLevels} level${numLevels === 1 ? "" : "s"}</p>`;
         }
@@ -470,6 +507,8 @@ export default class Game {
     if (!this.save) return;
 
     const [currentPack, currentLevel] = this.save.level;
+
+    if (currentPack === "player") return this.saveGame();
 
     if (!this.save.levels[currentPack]) this.save.levels[currentPack] = {};
 
