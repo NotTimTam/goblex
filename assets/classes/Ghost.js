@@ -11,6 +11,8 @@ export default class Ghost {
   }
 
   fly() {
+    if (this.element.className.includes("fade-out")) return;
+
     const maxX =
       Math.max(0, window.innerWidth - this.element.offsetWidth) - 100;
     const maxY =
@@ -23,7 +25,7 @@ export default class Ghost {
   }
 
   graphic() {
-    this.element = document.createElement("div");
+    this.element = document.createElement("button");
     this.element.className = "ghost fade-in";
     this.element.setAttribute("type", this.creatureType);
 
@@ -49,7 +51,14 @@ export default class Ghost {
         this.element.classList.toggle("fade-in", false);
         this.element.style.setProperty("--top", `${this.y - 200}px`);
         this.fly();
+      } else if (e.animationName === "ghost-fade-out") {
+        this.element.remove();
+        this.board.ghosts = this.board.ghosts.filter((g) => g !== this);
       }
     });
+
+    this.element.onclick = () => {
+      this.element.classList.toggle("fade-out", true);
+    };
   }
 }

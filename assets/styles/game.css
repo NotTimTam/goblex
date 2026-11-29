@@ -36,6 +36,8 @@ div.board {
   display: grid;
   gap: var(--gap);
 
+  z-index: 1;
+
   align-items: center;
   align-content: center;
   justify-content: center;
@@ -707,7 +709,7 @@ div.pause-menu div.menu-inner button {
   initial-value: 0px;
 }
 
-body:has(main.game) div.ghost {
+body:has(main.game) button.ghost {
   --size: 72px;
   width: var(--size);
   height: var(--size);
@@ -715,16 +717,16 @@ body:has(main.game) div.ghost {
   max-height: var(--max-tile-width);
 
   image-rendering: pixelated;
+  cursor: pointer;
 
   position: fixed;
 
-  pointer-events: none;
-
   opacity: 25%;
+  z-index: 0;
 
   --timing: 0.5s;
 
-  z-index: -1;
+  outline: none !important;
 
   transition:
     --top 3s ease-in-out,
@@ -732,7 +734,25 @@ body:has(main.game) div.ghost {
 
   top: var(--top);
   left: var(--left);
+}
 
+body:has(main.game) button.ghost.fade-out {
+  animation: ghost-fade-out 3s ease-in-out;
+}
+
+@keyframes ghost-fade-out {
+  0% {
+    opacity: 25%;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0%;
+    transform: translateY(-100lvh);
+  }
+}
+
+body:has(main.game) button.ghost.fade-in {
   animation: ghost-fade-in 3s ease-in-out;
 }
 
@@ -748,7 +768,7 @@ body:has(main.game) div.ghost {
   }
 }
 
-body:has(main.game) div.ghost span.sprite {
+body:has(main.game) button.ghost span.sprite {
   display: block;
   position: relative;
 
@@ -761,7 +781,7 @@ body:has(main.game) div.ghost span.sprite {
   --frame: 2;
 }
 
-body:has(main.game) div.ghost.fade-in span.sprite {
+body:has(main.game) button.ghost.fade-in span.sprite {
   animation: ghost-sprite-fade-in 3s linear infinite;
 }
 
@@ -771,23 +791,23 @@ body:has(main.game) div.ghost.fade-in span.sprite {
   }
 }
 
-body:has(main.game) div.ghost:not(.fade-in) span.sprite {
+body:has(main.game) button.ghost:not(.fade-in) span.sprite {
   filter: grayscale(100%) blur(2px);
   animation: flap var(--timing) linear infinite;
 }
 
-body:has(main.game) div.ghost[type="animal"] span.sprite {
+body:has(main.game) button.ghost[type="animal"] span.sprite {
   background-size: 400% 100%;
   background-position: calc(var(--frame, 0) / 3 * 100%) 0;
 }
 
-body:has(main.game) div.ghost[type="goblin"] span.sprite {
+body:has(main.game) button.ghost[type="goblin"] span.sprite {
   background-size: 500% 100%;
   background-position: calc(var(--frame, 0) / 4 * 100%) 0;
 }
 
-body:has(main.game) div.ghost::before,
-body:has(main.game) div.ghost::after {
+body:has(main.game) button.ghost::before,
+body:has(main.game) button.ghost::after {
   content: "";
   display: block;
 
@@ -807,14 +827,14 @@ body:has(main.game) div.ghost::after {
   transform-origin: right;
 }
 
-body:has(main.game) div.ghost::before {
+body:has(main.game) button.ghost::before {
   top: 0;
   right: calc(100% - 15px);
 
   animation: flap-left var(--timing) infinite;
 }
 
-body:has(main.game) div.ghost::after {
+body:has(main.game) button.ghost::after {
   top: 0;
   right: 15px;
 
@@ -864,11 +884,11 @@ body:has(main.game) div.ghost::after {
   }
 }
 
-body:has(main.game) div.ghost.fade-in::before {
+body:has(main.game) button.ghost.fade-in::before {
   animation: ghost-left-wing-fade-in 3s linear infinite;
 }
 
-body:has(main.game) div.ghost.fade-in::after {
+body:has(main.game) button.ghost.fade-in::after {
   animation: ghost-right-wing-fade-in 3s linear infinite;
 }
 
