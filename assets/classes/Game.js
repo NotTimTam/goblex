@@ -420,6 +420,8 @@ export default class Game {
         if (progressInPack === numLevels && numLevels > 0) {
           packButton.classList.toggle("completed", true);
           packButton.innerHTML += `<p>Completed ${numLevels} level${numLevels === 1 ? "" : "s"}!</p>`;
+        } else if (pack === "player") {
+          packButton.innerHTML += `<p>${numLevels} level${numLevels === 1 ? "" : "s"}</p>`;
         } else {
           packButton.innerHTML += `<p>${progressInPack} / ${numLevels} level${numLevels === 1 ? "" : "s"}</p>`;
         }
