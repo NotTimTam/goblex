@@ -472,9 +472,9 @@ export default class Game {
   completeLevel(points) {
     if (!this.save) return;
 
-    if (currentPack === "player") return this.saveGame();
-
     const [currentPack, currentLevel] = this.save.level;
+
+    if (currentPack === "player") return this.saveGame();
 
     if (!this.save.levels[currentPack]) this.save.levels[currentPack] = {};
 
