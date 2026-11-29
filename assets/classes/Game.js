@@ -487,10 +487,7 @@ export default class Game {
     const nextLevel = this.packs[currentPack].data[currentLevel + 1];
 
     if (nextLevel) this.loadLevel(currentPack, currentLevel + 1);
-    else {
-      console.warn("No handling for pack completion");
-      this.screen = "menu";
-    }
+    else this.screen = "levels";
 
     this.saveGame();
   }
