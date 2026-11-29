@@ -11,10 +11,11 @@
   - Pack exporter
   - Creature stats popup
   - Music options
+  - Level validation
+  - Exit confirmations ONLY when unsaved changes
 - Dialogue trees
 - Remove dead goblins/animals from the board.
 - Levels with unique shapes (not strictly rectangles)
-- Level validation
 - Pack importing from other players
 
 # Credits

@@ -104,6 +104,7 @@ div.board[turn="player"] button.tile:focus[type="animal"]:not(.dead) {
 div.board button.tile.exit {
   --accent: #559955;
   background-color: #5599553c;
+  background-size: 100%;
 }
 
 div.board button.tile.wall {
@@ -125,7 +126,7 @@ div.board button.tile.dead span.sprite {
   opacity: 0.5;
 }
 
-div.board[turn="player"] button.tile.moveable:not(.exit) {
+div.board[turn="player"] button.tile.moveable {
   --accent: dodgerblue;
   background-color: #1e8fff42;
   animation: indicate-moveable 1s ease;
@@ -150,35 +151,6 @@ div.board[turn="player"] button.tile.moveable:not(.exit) {
     translate: unset;
     border-color: dodgerblue;
     background-color: #1e8fff42;
-  }
-}
-
-div.board[turn="player"] button.tile.moveable.exit {
-  --accent: dodgerblue;
-
-  animation: indicate-moveable-exit 1s ease;
-  animation-delay: var(--delay, 0);
-  animation-fill-mode: both;
-}
-
-@keyframes indicate-moveable-exit {
-  0% {
-    translate: unset;
-    border-color: #559955;
-    background-color: #5599553c;
-  }
-
-  50% {
-    translate: 0 -5px;
-    border-color: dodgerblue;
-    background-color: #1e8fff42;
-  }
-
-  100% {
-    translate: unset;
-    rotate: 0deg;
-    border-color: dodgerblue;
-    background-color: #5599553c;
   }
 }
 

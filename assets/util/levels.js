@@ -80,7 +80,7 @@ export const base = {
     2: {
       song: "Loop2.mp3",
       width: 3,
-      tiles: "0,1,0,0,0,0,0,mohawk,0,0,0,0,0,0,0,frog,0,mouse,0,0,0",
+      tiles: "0,1,0,0,0,0,0,mohawk,0,0,0,0,0,0,0,frog,0,frog,0,0,0",
     },
     3: {
       song: "Loop2.mp3",

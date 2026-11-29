@@ -14,6 +14,7 @@ export default class Board {
    * @param {Array<number>} config.level.tiles
    * @param {number} config.level.width
    * @param {boolean} config.delayGoblinTurn
+   * @param {boolean} config.removeDeadCreatures
    */
   constructor(game, config) {
     const {
@@ -21,12 +22,14 @@ export default class Board {
       level: { width, tiles },
 
       delayGoblinTurn = true,
+      removeDeadCreatures = true,
     } = config;
 
     this.game = game;
     this.__levelSource = level;
 
     this.delayGoblinTurn = delayGoblinTurn;
+    this.removeDeadCreatures = removeDeadCreatures;
 
     this.level =
       typeof tiles === "string"
@@ -66,8 +69,6 @@ export default class Board {
 
   cleanup() {
     window.removeEventListener("resize", this.rerenderListener);
-
-    // Cleanup current song
   }
 
   calculateMaxTileSize() {
@@ -788,6 +789,8 @@ export default class Board {
           const exit = this.getTile(i);
 
           exit.classList.toggle("exit", true);
+          const url = new URL(`assets/images/exit.png`, document.baseURI);
+          exit.style.backgroundImage = `url("${url}")`;
           this.exits.push(i);
           break;
 

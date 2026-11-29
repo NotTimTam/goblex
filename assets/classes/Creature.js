@@ -98,16 +98,17 @@ export default class Creature {
   }
 
   graphic() {
-    const url = new URL(
-      `assets/images/${this.creatureType}s/${this.type}.png`,
-      document.baseURI,
-    );
-
     this.element.setAttribute("type", this.creatureType);
 
     const sprite = document.createElement("span");
     sprite.className = "sprite";
+
+    const url = new URL(
+      `assets/images/${this.creatureType}s/${this.type}.png`,
+      document.baseURI,
+    );
     sprite.style.backgroundImage = `url("${url}")`;
+
     sprite.style.viewTransitionName = `creature-sprite-${this.id}`;
     this.element.appendChild(sprite);
 
