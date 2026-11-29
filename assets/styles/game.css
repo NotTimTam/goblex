@@ -129,7 +129,7 @@ div.board button.tile.dead span.sprite {
 div.board[turn="player"] button.tile.moveable {
   --accent: dodgerblue;
   background-color: #1e8fff42;
-  animation: indicate-moveable 1s ease;
+  animation: indicate-moveable 0.5s ease;
   animation-delay: var(--delay, 0);
   animation-fill-mode: both;
 }

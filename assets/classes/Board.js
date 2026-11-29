@@ -265,6 +265,15 @@ export default class Board {
     return this.board.querySelector(`button.tile:nth-child(${i + 1})`);
   }
 
+  restoreExit(i) {
+    if (!this.exits.includes(i)) return;
+
+    const exit = this.getTile(i);
+
+    const url = new URL(`assets/images/exit.png`, document.baseURI);
+    exit.style.backgroundImage = `url("${url}")`;
+  }
+
   getCreature(i, y) {
     if (y) i = this.toIndex(i, y);
 
@@ -585,7 +594,7 @@ export default class Board {
 
         const distance = this.distance(creature.i, tile, "chebyshev");
 
-        element.style.setProperty("--delay", `${distance * 100}ms`);
+        element.style.setProperty("--delay", `${distance * 50}ms`);
       });
 
       this.turnData.clearMove = clearMove;

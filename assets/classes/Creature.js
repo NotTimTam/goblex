@@ -81,6 +81,9 @@ export default class Creature {
     this.element.removeAttribute("type");
     this.element.classList.toggle("dead", false);
     this.element.innerHTML = null;
+
+    // If the tile is an exit, swap it back to display as such.
+    this.board.restoreExit(this.i);
   }
 
   get healthbar() {
