@@ -28,7 +28,9 @@ export default class LevelBuilder {
   }
 
   set levelIndex(n) {
-    this.__rawLevelIndex = n;
+    if (n === null)
+      this.__rawLevelIndex = Object.keys(this.playerLevels).length;
+    else this.__rawLevelIndex = n;
   }
 
   get levelIndex() {
@@ -239,6 +241,7 @@ export default class LevelBuilder {
                 this.btns = [];
                 this.tiles = [];
                 this.currentTool = null;
+                this.levelIndex = null;
 
                 this.buildUI();
               }
