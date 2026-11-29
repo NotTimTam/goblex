@@ -12,7 +12,6 @@
   - Creature stats popup
   - Music options
   - Level validation
-  - Exit confirmations ONLY when unsaved changes
 - Dialogue trees
 - Pack importing from other players
 

@@ -11,6 +11,7 @@ export default class LevelBuilder {
     this.currentTool = null;
 
     this.buildUI();
+    this.unsavedChanges = false;
   }
 
   set playerLevels(n) {
@@ -229,7 +230,10 @@ export default class LevelBuilder {
             onclick: () => {
               const conf =
                 !this.tiles.length ||
-                confirm("Clear the board and reset? This cannot be undone.");
+                !this.unsavedChanges ||
+                confirm(
+                  "Clear the board and reset? Make sure you save your current editor first!",
+                );
 
               if (conf) {
                 this.btns = [];
@@ -289,6 +293,7 @@ export default class LevelBuilder {
                   levelButton.onclick = (e) => {
                     const conf =
                       !this.tiles.length ||
+                      !this.unsavedChanges ||
                       confirm(
                         "Opening this level will erase the current level. Make sure you save it first!",
                       );
@@ -372,6 +377,7 @@ export default class LevelBuilder {
               levels[this.levelIndex] = this.level;
 
               this.playerLevels = levels;
+              this.unsavedChanges = false;
             },
             disabled: () => !this.tiles.length,
           },
@@ -442,6 +448,7 @@ export default class LevelBuilder {
             onclick: async () => {
               const conf =
                 !this.tiles.length ||
+                !this.unsavedChanges ||
                 confirm("Exit level builder without saving?");
 
               if (conf) this.game.screen = "menu";
@@ -761,10 +768,12 @@ export default class LevelBuilder {
   }
 
   rightClick(i) {
+    this.unsavedChanges = true;
     this.clearTile(i);
   }
 
   leftClick(i) {
+    this.unsavedChanges = true;
     this.setTile(i);
   }
 }
