@@ -58,7 +58,6 @@ export default class SoundPlayer {
   }
 
   play(audio, loop = false, volume = this.game.settings.effects, tag) {
-    console.log(volume);
     const player = document.createElement("audio");
     player.loop = loop;
     player.volume =

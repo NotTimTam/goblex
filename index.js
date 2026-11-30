@@ -9,4 +9,6 @@ console.log(
 );
 
 const game = new Game();
-game.screen = "settings";
+game.currentSlot = 0;
+game.save = JSON.parse(localStorage.getItem("goblex_slot_1"));
+game.screen = { name: "level", level: ["base", 0] };
