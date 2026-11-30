@@ -413,5 +413,6 @@ main.settings div.settings-list div.slider p {
 }
 
 main.settings button.back {
+  margin-top: 1rem;
   margin-left: auto;
 }
