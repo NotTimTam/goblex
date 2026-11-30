@@ -2,10 +2,12 @@ import Board from "./Board.js";
 import packs, { levelPreview } from "../util/levels.js";
 import LevelBuilder from "./LevelBuilder.js";
 import SoundPlayer from "./SoundPlayer.js";
+import { capitalizeWords } from "../util/display.js";
 
 export default class Game {
   constructor(debug = false) {
     this.settings = {
+      master: 1,
       effects: 0.5,
       music: 0.1,
     };
@@ -139,7 +141,9 @@ export default class Game {
       case "level":
         this.loadLevel(...rest.level);
         break;
-
+      case "settings":
+        this.loadSettings();
+        break;
       default:
         this.loadError();
         break;
@@ -325,7 +329,6 @@ export default class Game {
         action: () => {
           this.screen = "settings";
         },
-        disabled: true,
       },
     ];
 
@@ -337,6 +340,83 @@ export default class Game {
 
       main.appendChild(button);
     });
+  }
+
+  loadSettings() {
+    document.body.innerHTML = `<main class="settings"><h1>Settings</h1></main>`;
+
+    // Build settings view
+    const settingsList = document.createElement("div");
+    settingsList.className = "settings-list";
+    document.body.children[0].appendChild(settingsList);
+
+    // Build options
+    const sliders = [
+      {
+        label: "master",
+        onchange: (v) => {
+          this.settings.master = Math.max(0, Math.min(1, v));
+        },
+        value: this.settings.master,
+      },
+      {
+        label: "music",
+        onchange: (v) => {
+          this.settings.master = Math.max(0, Math.min(1, v));
+        },
+        value: this.settings.music,
+      },
+      {
+        label: "effects",
+        onchange: (v) => {
+          this.settings.master = Math.max(0, Math.min(1, v));
+        },
+        value: this.settings.effects,
+      },
+    ];
+
+    settingsList.innerHTML += "<h2>Volume</h2>";
+
+    console.log(this.settings);
+
+    for (const slider of sliders) {
+      const label = document.createElement("label");
+      label.innerHTML = capitalizeWords(slider.label);
+      settingsList.appendChild(label);
+
+      const sliderContainer = document.createElement("div");
+      sliderContainer.className = "slider";
+      settingsList.appendChild(sliderContainer);
+
+      const element = document.createElement("input");
+      element.setAttribute("type", "range");
+      element.setAttribute("value", !isNaN(slider.value) ? slider.value : 1);
+      element.step = 0.01;
+      element.min = 0;
+      element.max = 1;
+
+      sliderContainer.appendChild(element);
+
+      const disp = document.createElement("p");
+      sliderContainer.appendChild(disp);
+
+      const updateDisp = (v) =>
+        (disp.innerHTML = !isNaN(v) ? Math.round(v * 100) + "%" : "100%");
+
+      updateDisp(slider.value);
+
+      element.oninput = (e) => {
+        updateDisp(+e.target.value);
+        slider.onchange(+e.target.value);
+      };
+    }
+
+    // Build back button
+    const back = document.createElement("button");
+    back.innerHTML = "back";
+    back.onclick = () => (this.screen = "menu");
+    back.className = "default back";
+    document.body.children[0].appendChild(back);
   }
 
   loadLevel(pack, level) {

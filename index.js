@@ -9,3 +9,4 @@ console.log(
 );
 
 const game = new Game();
+game.screen = "settings";

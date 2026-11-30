@@ -381,3 +381,37 @@ main.levels div.levels-list button.level:hover img {
 main.levels button.back {
   margin-left: auto;
 }
+
+/* Settings view */
+main.settings {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+}
+
+main.settings div.settings-list {
+  display: flex;
+  flex-direction: column;
+}
+
+main.settings div.settings-list label {
+  margin-top: 0.5rem;
+}
+
+main.settings div.settings-list div.slider {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+main.settings div.settings-list div.slider p {
+  min-width: 38.4px;
+  text-align: right;
+}
+
+main.settings button.back {
+  margin-left: auto;
+}
