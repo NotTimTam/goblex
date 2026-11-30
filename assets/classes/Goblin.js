@@ -23,9 +23,8 @@ export default class Goblin extends Creature {
   animate() {
     const FEAR_THRESHHOLD = 2;
 
-    const neighbors = this.neighbors.filter((c) => !c.dead);
-    const animals = neighbors.filter((c) => c.creatureType === "animal").length;
-    const allies = neighbors.filter((c) => c.creatureType === "goblin").length;
+    const animals = this.livingAnimalNeighbors.length;
+    const allies = this.livingGoblinNeighbors.length;
 
     const scared = animals - allies >= FEAR_THRESHHOLD;
 
@@ -34,10 +33,6 @@ export default class Goblin extends Creature {
     else if (animals) {
       this.frame = scared ? EMOTIONS.scared : EMOTIONS.scheming;
     } else this.frame = EMOTIONS.normal;
-  }
-
-  get attackableAnimals() {
-    return this.neighbors.filter((n) => n.creatureType === "animal" && !n.dead);
   }
 
   possibleMoves() {
@@ -53,7 +48,7 @@ export default class Goblin extends Creature {
 
     const possibleMoves = [];
 
-    this.attackableAnimals.forEach((edible) =>
+    this.livingAnimalNeighbors.forEach((edible) =>
       possibleMoves.push({
         goblin: this,
         move: "attack",
@@ -145,12 +140,12 @@ export default class Goblin extends Creature {
       }
 
       // Attack after a move if possible
-      if (this.attackableAnimals.length) {
+      if (this.livingAnimalNeighbors.length) {
         if (this.board.delayGoblinTurn)
           await new Promise((resolve) => setTimeout(resolve, 500));
         await this.move({
           move: "attack",
-          target: this.attackableAnimals[0],
+          target: this.livingAnimalNeighbors[0],
           fromMove: true,
         });
       }

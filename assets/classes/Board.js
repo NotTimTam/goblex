@@ -539,12 +539,7 @@ export default class Board {
   }
 
   canAnimalAttack(animal) {
-    return (
-      !animal.dead &&
-      animal.neighbors.some(
-        (creature) => creature.creatureType === "goblin" && !creature.dead,
-      )
-    );
+    return !animal.dead && animal.hasLivingGoblinNeighbors;
   }
 
   hasPossibleAnimalAttack() {
@@ -565,12 +560,10 @@ export default class Board {
     )
       throw new Error("Fight triggered in the wrong direction");
 
-    const attackingAnimals = attacker.neighbors.filter(
-      (a) => a.creatureType === "animal" && !a.dead,
-    );
+    const attackingAnimals = attacker.livingAnimalNeighbors;
 
-    const attackableGoblins = attacker.neighbors.filter(
-      (g) => g.creatureType === "goblin" && !g.dead && g !== creature,
+    const attackableGoblins = attacker.livingGoblinNeighbors.filter(
+      (g) => g !== creature,
     );
 
     this.logs.push(
@@ -633,11 +626,9 @@ export default class Board {
     const setupAttack = (creature) => {
       this.turnData.clearAttack?.();
 
-      const possibleEnemies = creature.attackableEnemies;
+      const possibleEnemies = creature.livingGoblinNeighbors;
 
-      const possibleAllies = creature.neighbors.filter(
-        (c) => c.creatureType === "animal" && !c.dead,
-      );
+      const possibleAllies = creature.livingAnimalNeighbors;
 
       const selectedElement = creature.element;
 
@@ -743,7 +734,7 @@ export default class Board {
         setupAttack(creature);
       } else if (
         this.turnData.selectedAnimal &&
-        this.turnData.selectedAnimal.attackableEnemies.includes(creature) &&
+        this.turnData.selectedAnimal.livingGoblinNeighbors.includes(creature) &&
         !creature.dead
       ) {
         this.triggerAttack(this.turnData.selectedAnimal, creature);
