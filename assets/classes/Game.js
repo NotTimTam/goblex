@@ -6,13 +6,7 @@ import { capitalizeWords } from "../util/display.js";
 
 export default class Game {
   constructor(debug = false) {
-    this.settings = {
-      master: 1,
-      effects: 0.5,
-      music: 0.1,
-    };
-
-    this.soundPlayer = new SoundPlayer();
+    this.soundPlayer = new SoundPlayer(this);
     this.debug = debug;
     this.screen = "menu";
 
@@ -46,6 +40,25 @@ export default class Game {
         this.screen = "levels";
       }
     });
+  }
+
+  get settings() {
+    const settingsObject = localStorage.getItem("goblex_settings");
+
+    if (!settingsObject) {
+      this.settings = {
+        master: 1,
+        effects: 0.5,
+        music: 0.1,
+      };
+    }
+
+    return JSON.parse(localStorage.getItem("goblex_settings"));
+  }
+
+  set settings(n) {
+    localStorage.setItem("goblex_settings", JSON.stringify(n));
+    this.__rawSettings = n;
   }
 
   get packs() {
@@ -155,7 +168,6 @@ export default class Game {
   loadError() {
     if (this.debug) {
       console.error("A fatal error occured, game state below for preview:");
-      console.log(this);
     }
     document.body.innerHTML =
       "<main class='error'><h2>Uh oh!</h2><p>A fatal error occured.</p></main>";
@@ -267,7 +279,7 @@ export default class Game {
       this.board = null;
     }
 
-    this.soundPlayer.playMusic("Loop2.mp3", true, this.settings.music, "music");
+    this.soundPlayer.playMusic("Loop2.mp3");
 
     document.body.innerHTML = `<main class="screen">
         <header>
@@ -351,33 +363,36 @@ export default class Game {
     document.body.children[0].appendChild(settingsList);
 
     // Build options
+    const setVolume = (c, v) => {
+      this.settings = { ...this.settings, [c]: v };
+
+      this.soundPlayer.updateVolume(c, v);
+    };
     const sliders = [
       {
         label: "master",
         onchange: (v) => {
-          this.settings.master = Math.max(0, Math.min(1, v));
+          setVolume("master", Math.max(0, Math.min(1, v)));
         },
         value: this.settings.master,
       },
       {
         label: "music",
         onchange: (v) => {
-          this.settings.master = Math.max(0, Math.min(1, v));
+          setVolume("music", Math.max(0, Math.min(1, v)));
         },
         value: this.settings.music,
       },
       {
         label: "effects",
         onchange: (v) => {
-          this.settings.master = Math.max(0, Math.min(1, v));
+          setVolume("effects", Math.max(0, Math.min(1, v)));
         },
         value: this.settings.effects,
       },
     ];
 
     settingsList.innerHTML += "<h2>Volume</h2>";
-
-    console.log(this.settings);
 
     for (const slider of sliders) {
       const label = document.createElement("label");
@@ -612,12 +627,7 @@ export default class Game {
   loadLevelBuilder({}) {
     if (this.board) this.board.cleanup();
 
-    this.soundPlayer.playMusic(
-      "2PM-PM-Music.mp3",
-      true,
-      this.settings.music,
-      "music",
-    );
+    this.soundPlayer.playMusic("2PM-PM-Music.mp3");
 
     new LevelBuilder(this);
   }

@@ -313,12 +313,7 @@ export default class Board {
     const updatePosition = () => {
       creature.i = destination;
 
-      this.game.soundPlayer.play(
-        "Move1.mp3",
-        false,
-        this.game.settings.effects,
-        "effect",
-      );
+      this.game.soundPlayer.play("Move1.mp3", false, undefined, "effect");
 
       if (this.turnData?.clearAttack) this.turnData.clearAttack();
     };
@@ -547,12 +542,7 @@ export default class Board {
   }
 
   async triggerAttack(attacker, creature) {
-    this.game.soundPlayer.play(
-      "UI1.mp3",
-      false,
-      this.game.settings.effects,
-      "effect",
-    );
+    this.game.soundPlayer.play("UI1.mp3", false, undefined, "effect");
 
     if (
       attacker.creatureType !== "animal" ||
@@ -873,12 +863,7 @@ export default class Board {
 
     // Stop playing music
     if (this.__levelSource.song) {
-      this.game.soundPlayer.playMusic(
-        this.__levelSource.song,
-        true,
-        0.1,
-        "music",
-      );
+      this.game.soundPlayer.playMusic(this.__levelSource.song);
     } else {
       this.game.soundPlayer.stopByTag("music");
     }
