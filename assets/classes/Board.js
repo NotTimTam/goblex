@@ -75,16 +75,18 @@ export default class Board {
 
     this.buildBoard();
 
-    addEventListener("keydown", (e) => {
+    this.keydownListener = (e) => {
       if (this.turn !== "player") return;
 
       if (e.key === "Escape") this.selectionFocus = null;
-    });
+    };
+    window.addEventListener("keydown", this.keydownListener);
   }
 
   cleanup() {
     window.removeEventListener("resize", this.rerenderListener);
     window.removeEventListener("click", this.clickListener);
+    window.removeEventListener("keydown", this.keydownListener);
     document.body.style.removeProperty("--max-tile-width");
   }
 
@@ -160,13 +162,15 @@ export default class Board {
         // Create next-level button.
         button.id = "next-level";
         button.innerHTML = "NEXT LEVEL";
-        button.onclick = () => {
+        button.onclick = (e) => {
+          e.stopPropagation();
           this.game.nextLevel();
         };
       } else {
         button.id = "retry";
         button.innerHTML = "RETRY";
-        button.onclick = () => {
+        button.onclick = (e) => {
+          e.stopPropagation();
           this.game.resetLevel();
         };
       }

@@ -504,8 +504,10 @@ export default class Game {
         if (levelCompleted) levelButton.classList.toggle("completed", true);
 
         if (levelUnlocked)
-          levelButton.onclick = () =>
-            (this.screen = { name: "level", level: [pack, +i] });
+          levelButton.onclick = (e) => {
+            e.stopPropagation();
+            this.screen = { name: "level", level: [pack, +i] };
+          };
         else levelButton.disabled = true;
 
         levelList.appendChild(levelButton);
@@ -577,7 +579,8 @@ export default class Game {
 
     const nextLevel = this.packs[currentPack].data[currentLevel + 1];
 
-    if (nextLevel) this.loadLevel(currentPack, currentLevel + 1);
+    if (nextLevel)
+      this.screen = { name: "level", level: [currentPack, currentLevel + 1] };
     else this.screen = "levels";
 
     this.saveGame();
@@ -588,7 +591,7 @@ export default class Game {
 
     const [currentPack, currentLevel] = this.save.level;
 
-    this.loadLevel(currentPack, currentLevel);
+    this.screen = { name: "level", level: [currentPack, currentLevel] };
   }
 
   completeLevel(points) {
