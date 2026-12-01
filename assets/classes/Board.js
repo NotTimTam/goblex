@@ -49,15 +49,18 @@ export default class Board {
 
     this.calculateMaxTileSize();
 
-    this.rerenderListener = window.addEventListener("resize", () => {
+    this.rerenderListener = () => {
       this.calculateMaxTileSize();
-    });
-    this.clickListener = window.addEventListener("click", () => {
+    };
+    window.addEventListener("resize", this.rerenderListener);
+
+    this.clickListener = () => {
       if (this.turn !== "player") return;
 
       if (this.turnData) this.turnData.selectedAnimal = null;
       this.__lastClick = null;
-    });
+    };
+    window.addEventListener("click", this.clickListener);
 
     this.turns = 0;
     this.turnData = {};
@@ -82,13 +85,14 @@ export default class Board {
   cleanup() {
     window.removeEventListener("resize", this.rerenderListener);
     window.removeEventListener("click", this.clickListener);
+    document.body.style.removeProperty("--max-tile-width");
   }
 
   calculateMaxTileSize() {
     this.tileGap = window.innerWidth >= 1024 ? 12 : 4;
     this.board.style.setProperty("--gap", this.tileGap + "px");
 
-    this.board.style.setProperty(
+    document.body.style.setProperty(
       "--max-tile-width",
       `${
         (this.gameElement.getBoundingClientRect().width -
@@ -787,7 +791,6 @@ export default class Board {
         {
           label: "home",
           onclick: () => {
-            this.game.board = null;
             this.game.screen = "menu";
           },
         },

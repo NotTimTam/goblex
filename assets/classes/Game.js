@@ -134,6 +134,11 @@ export default class Game {
   }
 
   set screen(obj) {
+    if (this.board) {
+      this.board.cleanup();
+      this.board = null;
+    }
+
     const { name, ...rest } = typeof obj === "string" ? { name: obj } : obj;
 
     document.body.innerHTML = `<main class="loading"><p>LOADING</p></main>`;
@@ -274,11 +279,6 @@ export default class Game {
   }
 
   loadMenu() {
-    if (this.board) {
-      this.board.cleanup();
-      this.board = null;
-    }
-
     this.soundPlayer.playMusic("Loop2.mp3");
 
     document.body.innerHTML = `<main class="screen">
@@ -435,8 +435,6 @@ export default class Game {
   }
 
   loadLevel(pack, level) {
-    if (this.board) this.board.cleanup();
-
     document.body.innerHTML = `<main class="game">
       <p class="turn-display">YOUR TURN</p>
       <div class="board"></div>
@@ -453,8 +451,6 @@ export default class Game {
 
   loadLevels({ from }) {
     if (!this.save) return;
-
-    if (this.board) this.board.cleanup();
 
     document.body.innerHTML = `<main class="packs"><h1>Select level pack</h1></main>`;
 
@@ -625,8 +621,6 @@ export default class Game {
   }
 
   loadLevelBuilder({}) {
-    if (this.board) this.board.cleanup();
-
     this.soundPlayer.playMusic("2PM-PM-Music.mp3");
 
     new LevelBuilder(this);

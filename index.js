@@ -11,4 +11,14 @@ console.log(
 const game = new Game();
 game.currentSlot = 0;
 game.save = JSON.parse(localStorage.getItem("goblex_slot_1"));
-game.screen = { name: "level", level: ["base", 2] };
+// game.screen = { name: "level", level: ["base", 2] };
+game.screen = { name: "levels" };
+document.body.children[0].children[1].children[0].click();
+
+document.body.addEventListener("keydown", (e) => {
+  if (e.key === "b") game.screen = "level_builder";
+  else if (e.key === "l") {
+    game.screen = { name: "levels" };
+    document.body.children[0].children[1].children[0].click();
+  }
+});

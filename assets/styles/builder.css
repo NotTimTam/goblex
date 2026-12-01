@@ -69,7 +69,10 @@ main.level-builder
 }
 
 main.level-builder div.canvas button.tile {
-  border: 0.5px solid #fff;
+  --accent: white;
+  border: 0.5px solid var(--accent);
+  box-shadow: 0px 0px 5px color-mix(in srgb, var(--accent) 33.333%, transparent);
+  background-color: #0f0f0f;
 
   width: 100%;
   height: 100%;
@@ -82,9 +85,18 @@ main.level-builder div.canvas button.tile.exit {
   background-color: #5599553c;
 }
 
+main.level-builder div.canvas button.tile.wall {
+  background-color: transparent;
+}
+
 main.level-builder div.canvas button.tile.wall:not(.hidden) {
   background: var(--icon);
   background-size: 50%;
+}
+
+main.level-builder div.canvas button.tile.wall.hidden {
+  border-color: transparent;
+  box-shadow: none;
 }
 
 main.level-builder div.canvas button.tile.creature {
@@ -97,10 +109,6 @@ main.level-builder div.canvas button.tile.animals {
 }
 main.level-builder div.canvas button.tile.goblins {
   background-size: 500%;
-}
-
-main.level-builder div.canvas button.tile.wall.hidden {
-  border-color: transparent;
 }
 
 main.level-builder div.canvas button.tile:hover {
