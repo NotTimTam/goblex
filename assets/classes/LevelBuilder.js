@@ -299,78 +299,81 @@ export default class LevelBuilder {
               const loadLevels = () => {
                 levelList.innerHTML = null;
 
-                for (const [index, level] of Object.entries(
-                  this.playerLevels,
-                )) {
-                  const levelButton = document.createElement("button");
-                  levelButton.className = "level default";
-                  levelButton.innerHTML = `<p>PLAYER-${index}</p>`;
-                  levelButton.onclick = (e) => {
-                    const conf =
-                      !this.tiles.length ||
-                      !this.unsavedChanges ||
-                      confirm(
-                        "Opening this level will erase the current level. Make sure you save it first!",
+                if (!Object.keys(this.playerLevels).length) {
+                  levelList.innerHTML = "Create some levels first!";
+                } else
+                  for (const [index, level] of Object.entries(
+                    this.playerLevels,
+                  )) {
+                    const levelButton = document.createElement("button");
+                    levelButton.className = "level default";
+                    levelButton.innerHTML = `<p>PLAYER-${index}</p>`;
+                    levelButton.onclick = (e) => {
+                      const conf =
+                        !this.tiles.length ||
+                        !this.unsavedChanges ||
+                        confirm(
+                          "Opening this level will erase the current level. Make sure you save it first!",
+                        );
+
+                      if (!conf) return;
+
+                      popup.remove();
+
+                      const tiles = level.tiles.split(",");
+                      const newTiles = [];
+
+                      this.size = [
+                        level.width,
+                        Math.floor(tiles.length / level.width),
+                      ];
+
+                      for (const i in tiles) {
+                        const tile = tiles[i];
+
+                        if (tile === "0") continue;
+
+                        if (
+                          ![
+                            "1",
+                            "2",
+                            "3",
+                            ...Object.keys(animals),
+                            ...Object.keys(goblins),
+                          ].includes(tile)
+                        )
+                          throw new Error(`Invalid tile '${tile}'`);
+
+                        newTiles[i] = tile;
+                      }
+
+                      this.tiles = newTiles;
+                      this.size = this.size;
+                      this.levelIndex = index;
+                    };
+                    levelButton.oncontextmenu = (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+
+                      const conf = confirm(
+                        "Are you sure you want to delete this level?",
                       );
 
-                    if (!conf) return;
+                      if (conf) {
+                        const newLevels = { ...this.playerLevels };
+                        delete newLevels[index];
 
-                    popup.remove();
+                        this.playerLevels = newLevels;
+                        loadLevels();
+                      }
+                    };
 
-                    const tiles = level.tiles.split(",");
-                    const newTiles = [];
+                    setTimeout(async () => {
+                      levelButton.appendChild(await levelPreview(level));
+                    }, 0);
 
-                    this.size = [
-                      level.width,
-                      Math.floor(tiles.length / level.width),
-                    ];
-
-                    for (const i in tiles) {
-                      const tile = tiles[i];
-
-                      if (tile === "0") continue;
-
-                      if (
-                        ![
-                          "1",
-                          "2",
-                          "3",
-                          ...Object.keys(animals),
-                          ...Object.keys(goblins),
-                        ].includes(tile)
-                      )
-                        throw new Error(`Invalid tile '${tile}'`);
-
-                      newTiles[i] = tile;
-                    }
-
-                    this.tiles = newTiles;
-                    this.size = this.size;
-                    this.levelIndex = index;
-                  };
-                  levelButton.oncontextmenu = (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-
-                    const conf = confirm(
-                      "Are you sure you want to delete this level?",
-                    );
-
-                    if (conf) {
-                      const newLevels = { ...this.playerLevels };
-                      delete newLevels[index];
-
-                      this.playerLevels = newLevels;
-                      loadLevels();
-                    }
-                  };
-
-                  setTimeout(async () => {
-                    levelButton.appendChild(await levelPreview(level));
-                  }, 0);
-
-                  levelList.appendChild(levelButton);
-                }
+                    levelList.appendChild(levelButton);
+                  }
               };
 
               loadLevels();
@@ -499,39 +502,48 @@ export default class LevelBuilder {
               const loadLevels = () => {
                 levelList.innerHTML = null;
 
-                for (const [index, level] of Object.entries(
-                  this.playerLevels,
-                )) {
-                  const levelButton = document.createElement("button");
-                  levelButton.className = "level default";
-                  levelButton.innerHTML = `<p>PLAYER-${index}</p><div class="checkbox"></div>`;
-                  levelButton.setAttribute("index", +index);
-                  levelButton.onclick = (e) => {
-                    if (levelChoices.includes(+index)) {
-                      levelChoices = levelChoices.filter((c) => c !== +index);
-                      levelButton.children[1].classList.toggle("active", false);
-                    } else {
-                      levelChoices.push(+index);
-                      levelButton.children[1].classList.toggle("active", true);
-                    }
+                if (!Object.keys(this.playerLevels).length) {
+                  levelList.innerHTML = "Create some levels first!";
+                } else
+                  for (const [index, level] of Object.entries(
+                    this.playerLevels,
+                  )) {
+                    const levelButton = document.createElement("button");
+                    levelButton.className = "level default";
+                    levelButton.innerHTML = `<p>PLAYER-${index}</p><div class="checkbox"></div>`;
+                    levelButton.setAttribute("index", +index);
+                    levelButton.onclick = (e) => {
+                      if (levelChoices.includes(+index)) {
+                        levelChoices = levelChoices.filter((c) => c !== +index);
+                        levelButton.children[1].classList.toggle(
+                          "active",
+                          false,
+                        );
+                      } else {
+                        levelChoices.push(+index);
+                        levelButton.children[1].classList.toggle(
+                          "active",
+                          true,
+                        );
+                      }
 
-                    for (const button of levelList.querySelectorAll(
-                      "button.level",
-                    )) {
-                      const index = +button.getAttribute("index");
-                      button.children[1].innerHTML =
-                        levelChoices.indexOf(+index) !== -1
-                          ? levelChoices.indexOf(+index) + 1
-                          : null;
-                    }
-                  };
+                      for (const button of levelList.querySelectorAll(
+                        "button.level",
+                      )) {
+                        const index = +button.getAttribute("index");
+                        button.children[1].innerHTML =
+                          levelChoices.indexOf(+index) !== -1
+                            ? levelChoices.indexOf(+index) + 1
+                            : null;
+                      }
+                    };
 
-                  setTimeout(async () => {
-                    levelButton.appendChild(await levelPreview(level));
-                  }, 0);
+                    setTimeout(async () => {
+                      levelButton.appendChild(await levelPreview(level));
+                    }, 0);
 
-                  levelList.appendChild(levelButton);
-                }
+                    levelList.appendChild(levelButton);
+                  }
               };
 
               loadLevels();
@@ -549,7 +561,8 @@ export default class LevelBuilder {
 
                 if (title === "") return alert("You must create a pack name");
 
-                popup.remove();
+                if (!levelChoices.length)
+                  return alert("You must pick at least one level");
 
                 const pack = {
                   __v: 0,
@@ -588,13 +601,16 @@ export default class LevelBuilder {
                 const blob = new Blob([html], { type: "text/html" });
                 const url = URL.createObjectURL(blob);
 
+                popup.remove();
                 window.open(url, "_blank");
               };
 
               const view = document.createElement("div");
               view.className = "view";
               view.appendChild(back);
-              view.appendChild(confirm);
+
+              if (Object.keys(this.playerLevels).length)
+                view.appendChild(confirm);
 
               popup.children[0].appendChild(view);
 
