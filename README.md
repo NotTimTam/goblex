@@ -11,6 +11,7 @@
   - Level validation
 - Dialogue trees
 - Implement more logging dialogue
+- Allow movement through own tiles, but not onto them.
 
 # Credits
 
