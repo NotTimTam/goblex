@@ -96,11 +96,12 @@ export default class Board {
 
     document.body.style.setProperty(
       "--max-tile-width",
-      `${
+      `${Math.min(
+        76,
         (this.gameElement.getBoundingClientRect().width -
           (this.width - 1) * this.tileGap) /
-        this.width
-      }px`,
+          this.width,
+      )}px`,
     );
   }
 
