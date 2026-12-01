@@ -911,7 +911,7 @@ body:has(main.game) button.ghost.fade-in::after {
   }
   100% {
     opacity: 1;
-    transform: translateY(calc(-1 * (0.328947368 * var(--max-tile-width))))
+    transform: translateY(calc(-0.328947368 * var(--max-tile-width)))
       rotateZ(45deg);
   }
 }
@@ -927,6 +927,6 @@ body:has(main.game) button.ghost.fade-in::after {
   100% {
     opacity: 1;
     transform: rotateY(180deg)
-      translateY(calc(00.328947368 * var(--max-tile-width))) rotateZ(45deg);
+      translateY(calc(-0.328947368 * var(--max-tile-width))) rotateZ(45deg);
   }
 }
