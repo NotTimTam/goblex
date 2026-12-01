@@ -105,6 +105,9 @@ main.level-builder div.canvas button.tile.wall.hidden {
 
 main.level-builder div.canvas button.tile:hover {
   border-color: var(--accent) !important;
+}
+
+main.level-builder div.canvas button.tile.wall.hidden:hover {
   background-color: #151515;
 }
 

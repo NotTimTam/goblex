@@ -1,6 +1,9 @@
 import Animal from "./Animal.js";
 import Goblin from "./Goblin.js";
-import { animals as animalTypes } from "../util/creatures.js";
+import {
+  animals as animalTypes,
+  goblins as goblinTypes,
+} from "../util/creatures.js";
 import Logs from "./Logs.js";
 import Fight from "./Fight.js";
 import { getRandom, logs } from "../util/dialogue.js";
@@ -216,11 +219,11 @@ export default class Board {
     WIN CONDITIONS:
     - One or more animals have escaped, and the rest (if any) are dead.
     or
-    - All goblins are dead.
+    - All goblins are dead. (if the level has goblins)
     */
     if (this.escapes && !this.livingAnimals.length) return "win";
 
-    if (!this.goblins.find((g) => !g.dead)) return "win";
+    if (this.hasGoblins && !this.goblins.find((g) => !g.dead)) return "win";
 
     /*
     LOSS CONDITIONS:
@@ -833,10 +836,12 @@ export default class Board {
           break;
 
         default:
-          (Object.keys(animalTypes).includes(n)
-            ? this.animal
-            : this.goblin
-          ).bind(this)(i, n);
+          if (Object.keys(goblinTypes).includes(n)) {
+            this.hasGoblins = true;
+            this.goblin(i, n);
+          } else if (Object.keys(animalTypes).includes(n)) {
+            this.animal(i, n);
+          }
       }
     });
 
