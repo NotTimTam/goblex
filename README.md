@@ -8,7 +8,6 @@
 - MORE LEVELS!
 - Level/pack builder
   - Pack exporter
-  - Creature stats popup
   - Music options
   - Level validation
 - Dialogue trees

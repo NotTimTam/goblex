@@ -210,6 +210,13 @@ export default class LevelBuilder {
         creaturePopup.remove();
       };
 
+      const stats = document.createElement("p");
+      stats.className = "stats";
+      stats.innerHTML = `HP ${creature.health} \u2013 ATK ${creature.attack}\
+      <br>${creatureType === "goblins" && creature.movement ? `CAN MOVE` : ""}`;
+
+      button.appendChild(stats);
+
       creaturePopup.appendChild(button);
     }
   }

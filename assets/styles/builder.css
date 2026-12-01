@@ -162,8 +162,33 @@ main.level-builder div.toolbar div.creatures button.creature {
   transition: translate 0.15s ease-in-out;
 }
 
+main.level-builder div.toolbar div.creatures button.creature p.stats {
+  display: none;
+  pointer-events: none;
+}
+
 main.level-builder div.toolbar div.creatures button.creature:hover {
   translate: 0 -5px;
+  position: relative;
+}
+
+main.level-builder div.toolbar div.creatures button.creature:hover p.stats {
+  display: block;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+
+  width: max-content;
+
+  transform: translateX(-50%);
+
+  margin-bottom: 0.5rem;
+
+  background-color: #0f0f0fc6;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+
+  font-weight: bold;
 }
 
 main.level-builder div.toolbar div.creatures button.creature.active {
