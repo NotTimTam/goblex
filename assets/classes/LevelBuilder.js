@@ -210,6 +210,13 @@ export default class LevelBuilder {
         creaturePopup.remove();
       };
 
+      const stats = document.createElement("p");
+      stats.className = "stats";
+      stats.innerHTML = `HP ${creature.health} \u2013 ATK ${creature.attack}\
+      <br>${creatureType === "goblins" && creature.movement ? `CAN MOVE` : ""}`;
+
+      button.appendChild(stats);
+
       creaturePopup.appendChild(button);
     }
   }
@@ -448,6 +455,150 @@ export default class LevelBuilder {
               } catch (err) {
                 alert("No valid level data in clipboard: " + err.message);
               }
+            },
+          },
+
+          {
+            label: "Create level pack",
+            onclick: () => {
+              const popup = document.createElement("div");
+              popup.className = "pack-dialog";
+              popup.innerHTML = `<div class="dialog-inner"><h2>Create pack</h2><p>Name your pack, pick your levels, and click export.</p><input maxlength="32" type="text" placeholder="Pack name"></input><div class="levels"></div></div>`;
+
+              popup.onclick = () => {
+                popup.remove();
+              };
+
+              popup.children[0].addEventListener("click", (e) =>
+                e.stopPropagation(),
+              );
+
+              const levelList = popup.children[0].children[3];
+
+              let levelChoices = [];
+
+              levelList.addEventListener(
+                "wheel",
+                (e) => {
+                  // Ignore if the user is already scrolling horizontally
+                  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+
+                  // Let the page scroll normally once we hit either edge
+                  const atStart = levelList.scrollLeft <= 0 && e.deltaY < 0;
+                  const atEnd =
+                    Math.ceil(levelList.scrollLeft + levelList.clientWidth) >=
+                      levelList.scrollWidth && e.deltaY > 0;
+                  if (atStart || atEnd) return;
+
+                  e.preventDefault();
+                  levelList.scrollLeft += e.deltaY;
+                },
+                { passive: false },
+              );
+
+              const loadLevels = () => {
+                levelList.innerHTML = null;
+
+                for (const [index, level] of Object.entries(
+                  this.playerLevels,
+                )) {
+                  const levelButton = document.createElement("button");
+                  levelButton.className = "level default";
+                  levelButton.innerHTML = `<p>PLAYER-${index}</p><div class="checkbox"></div>`;
+                  levelButton.setAttribute("index", +index);
+                  levelButton.onclick = (e) => {
+                    if (levelChoices.includes(+index)) {
+                      levelChoices = levelChoices.filter((c) => c !== +index);
+                      levelButton.children[1].classList.toggle("active", false);
+                    } else {
+                      levelChoices.push(+index);
+                      levelButton.children[1].classList.toggle("active", true);
+                    }
+
+                    for (const button of levelList.querySelectorAll(
+                      "button.level",
+                    )) {
+                      const index = +button.getAttribute("index");
+                      button.children[1].innerHTML =
+                        levelChoices.indexOf(+index) !== -1
+                          ? levelChoices.indexOf(+index) + 1
+                          : null;
+                    }
+                  };
+
+                  setTimeout(async () => {
+                    levelButton.appendChild(await levelPreview(level));
+                  }, 0);
+
+                  levelList.appendChild(levelButton);
+                }
+              };
+
+              loadLevels();
+
+              const back = document.createElement("button");
+              back.className = "default back";
+              back.innerHTML = "Cancel";
+              back.onclick = () => popup.remove();
+
+              const confirm = document.createElement("button");
+              confirm.className = "default confirm";
+              confirm.innerHTML = "Create";
+              confirm.onclick = () => {
+                const title = popup.querySelector("input").value.trim();
+
+                if (title === "") return alert("You must create a pack name");
+
+                popup.remove();
+
+                const pack = {
+                  __v: 0,
+                  title,
+                  data: Object.fromEntries(
+                    levelChoices.map((index, i) => [
+                      i,
+                      this.playerLevels[index],
+                    ]),
+                  ),
+                };
+
+                const html = `
+                  <!DOCTYPE html>
+                  <html>
+                    <head>
+                      <title>Pack Export</title>
+                    </head>
+                    <body style="color: #fff; background: #000;">
+                      <h1>Your pack export</h1>
+                      <code>
+                      ${JSON.stringify(pack, null, 2)}
+                      </code>
+                      <button onclick='copyToClipboard()'>Copy to clipboard</button>
+
+                      <script>
+                        async function copyToClipboard() {
+                          const pack = \`${JSON.stringify(pack)}\`;
+                          await navigator.clipboard.writeText(pack);
+                        }
+                      </script>
+                    </body>
+                  </html>
+                `;
+
+                const blob = new Blob([html], { type: "text/html" });
+                const url = URL.createObjectURL(blob);
+
+                window.open(url, "_blank");
+              };
+
+              const view = document.createElement("div");
+              view.className = "view";
+              view.appendChild(back);
+              view.appendChild(confirm);
+
+              popup.children[0].appendChild(view);
+
+              document.body.appendChild(popup);
             },
           },
 

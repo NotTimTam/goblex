@@ -13,12 +13,12 @@ export default class Animal extends Creature {
     this.attack = this.config.attack;
   }
 
-  get attackableEnemies() {
-    return this.neighbors.filter((c) => c.creatureType === "goblin" && !c.dead);
-  }
-
   get config() {
     return animals[this.type];
+  }
+
+  get hasLivingGoblinNeighbors() {
+    return this.goblinNeighbors.some((creature) => !creature.dead);
   }
 
   getPossibleMoves() {
@@ -94,27 +94,23 @@ export default class Animal extends Creature {
   animate() {
     const FEAR_THRESHHOLD = 1;
 
-    const goblinNeighbors = this.neighbors.filter(
-      (c) => c.creatureType === "goblin" && !c.dead,
-    );
-
-    const scared = goblinNeighbors.some((goblin) => {
-      const othersAroundGoblin = goblin.neighbors.filter(
-        (c) => c !== this && !c.dead,
+    const scared = this.livingGoblinNeighbors.some((goblin) => {
+      const otherCreaturesAround = goblin.livingNeighbors.filter(
+        (c) => c !== this,
       );
 
       const animalCount =
         FEAR_THRESHHOLD +
-        othersAroundGoblin.filter((c) => c.creatureType === "animal").length;
+        otherCreaturesAround.filter((c) => c.creatureType === "animal").length;
       const goblinCount =
         FEAR_THRESHHOLD +
-        othersAroundGoblin.filter((c) => c.creatureType === "goblin").length;
+        otherCreaturesAround.filter((c) => c.creatureType === "goblin").length;
 
       return goblinCount >= animalCount;
     });
 
     if (this.dead) this.frame = EMOTIONS.dead;
-    else if (goblinNeighbors.length)
+    else if (this.livingGoblinNeighbors.length)
       this.frame = scared ? EMOTIONS.scared : EMOTIONS.happy;
     else this.frame = EMOTIONS.normal;
   }

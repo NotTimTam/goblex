@@ -306,7 +306,7 @@ main.packs div.packs-list button.pack.custom.player {
   background: linear-gradient(151deg, #833ab4 0%, #551dfd 50%, #45a0fc 100%);
 }
 
-main.packs div.packs-list button.pack.player * {
+main.packs div.packs-list button.pack.custom * {
   color: white;
   font-weight: bold;
 }
@@ -379,5 +379,47 @@ main.levels div.levels-list button.level:hover img {
 }
 
 main.levels button.back {
+  margin-left: auto;
+  margin-right: 0.5rem;
+}
+
+/* Settings view */
+main.settings {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+}
+
+main.settings div.settings-list {
+  display: flex;
+  flex-direction: column;
+}
+
+main.settings div.settings-list label {
+  margin-top: 0.5rem;
+}
+
+main.settings div.settings-list div.slider {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+main.settings div.settings-list div.slider p {
+  min-width: 38.4px;
+  text-align: right;
+}
+
+main.settings div.settings-list button.import-pack {
+  text-transform: unset;
+  margin-top: 1rem;
+}
+
+main.settings button.back {
+  margin-top: 1rem;
   margin-left: auto;
 }

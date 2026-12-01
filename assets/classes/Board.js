@@ -1,6 +1,9 @@
 import Animal from "./Animal.js";
 import Goblin from "./Goblin.js";
-import { animals as animalTypes } from "../util/creatures.js";
+import {
+  animals as animalTypes,
+  goblins as goblinTypes,
+} from "../util/creatures.js";
 import Logs from "./Logs.js";
 import Fight from "./Fight.js";
 import { getRandom, logs } from "../util/dialogue.js";
@@ -45,9 +48,19 @@ export default class Board {
     this.width = width;
 
     this.calculateMaxTileSize();
-    this.rerenderListener = window.addEventListener("resize", () => {
+
+    this.rerenderListener = () => {
       this.calculateMaxTileSize();
-    });
+    };
+    window.addEventListener("resize", this.rerenderListener);
+
+    this.clickListener = () => {
+      if (this.turn !== "player") return;
+
+      if (this.turnData) this.turnData.selectedAnimal = null;
+      this.__lastClick = null;
+    };
+    window.addEventListener("click", this.clickListener);
 
     this.turns = 0;
     this.turnData = {};
@@ -62,22 +75,26 @@ export default class Board {
 
     this.buildBoard();
 
-    addEventListener("keydown", (e) => {
+    this.keydownListener = (e) => {
       if (this.turn !== "player") return;
 
       if (e.key === "Escape") this.selectionFocus = null;
-    });
+    };
+    window.addEventListener("keydown", this.keydownListener);
   }
 
   cleanup() {
     window.removeEventListener("resize", this.rerenderListener);
+    window.removeEventListener("click", this.clickListener);
+    window.removeEventListener("keydown", this.keydownListener);
+    document.body.style.removeProperty("--max-tile-width");
   }
 
   calculateMaxTileSize() {
     this.tileGap = window.innerWidth >= 1024 ? 12 : 4;
     this.board.style.setProperty("--gap", this.tileGap + "px");
 
-    this.board.style.setProperty(
+    document.body.style.setProperty(
       "--max-tile-width",
       `${
         (this.gameElement.getBoundingClientRect().width -
@@ -145,13 +162,15 @@ export default class Board {
         // Create next-level button.
         button.id = "next-level";
         button.innerHTML = "NEXT LEVEL";
-        button.onclick = () => {
+        button.onclick = (e) => {
+          e.stopPropagation();
           this.game.nextLevel();
         };
       } else {
         button.id = "retry";
         button.innerHTML = "RETRY";
-        button.onclick = () => {
+        button.onclick = (e) => {
+          e.stopPropagation();
           this.game.resetLevel();
         };
       }
@@ -216,11 +235,11 @@ export default class Board {
     WIN CONDITIONS:
     - One or more animals have escaped, and the rest (if any) are dead.
     or
-    - All goblins are dead.
+    - All goblins are dead. (if the level has goblins)
     */
     if (this.escapes && !this.livingAnimals.length) return "win";
 
-    if (!this.goblins.find((g) => !g.dead)) return "win";
+    if (this.hasGoblins && !this.goblins.find((g) => !g.dead)) return "win";
 
     /*
     LOSS CONDITIONS:
@@ -313,12 +332,7 @@ export default class Board {
     const updatePosition = () => {
       creature.i = destination;
 
-      this.game.soundPlayer.play(
-        "Move1.mp3",
-        false,
-        this.game.settings.effects,
-        "effect",
-      );
+      this.game.soundPlayer.play("Move1.mp3", false, undefined, "effect");
 
       if (this.turnData?.clearAttack) this.turnData.clearAttack();
     };
@@ -539,12 +553,7 @@ export default class Board {
   }
 
   canAnimalAttack(animal) {
-    return (
-      !animal.dead &&
-      animal.neighbors.some(
-        (creature) => creature.creatureType === "goblin" && !creature.dead,
-      )
-    );
+    return !animal.dead && animal.hasLivingGoblinNeighbors;
   }
 
   hasPossibleAnimalAttack() {
@@ -552,12 +561,7 @@ export default class Board {
   }
 
   async triggerAttack(attacker, creature) {
-    this.game.soundPlayer.play(
-      "UI1.mp3",
-      false,
-      this.game.settings.effects,
-      "effect",
-    );
+    this.game.soundPlayer.play("UI1.mp3", false, undefined, "effect");
 
     if (
       attacker.creatureType !== "animal" ||
@@ -565,12 +569,10 @@ export default class Board {
     )
       throw new Error("Fight triggered in the wrong direction");
 
-    const attackingAnimals = attacker.neighbors.filter(
-      (a) => a.creatureType === "animal" && !a.dead,
-    );
+    const attackingAnimals = attacker.livingAnimalNeighbors;
 
-    const attackableGoblins = attacker.neighbors.filter(
-      (g) => g.creatureType === "goblin" && !g.dead && g !== creature,
+    const attackableGoblins = attacker.livingGoblinNeighbors.filter(
+      (g) => g !== creature,
     );
 
     this.logs.push(
@@ -614,6 +616,7 @@ export default class Board {
           element.classList.remove("moveable");
           element.style.setProperty("--delay", null);
         });
+
         selectedElement.removeEventListener("blur", clearMove);
       };
 
@@ -633,11 +636,9 @@ export default class Board {
     const setupAttack = (creature) => {
       this.turnData.clearAttack?.();
 
-      const possibleEnemies = creature.attackableEnemies;
+      const possibleEnemies = creature.livingGoblinNeighbors;
 
-      const possibleAllies = creature.neighbors.filter(
-        (c) => c.creatureType === "animal" && !c.dead,
-      );
+      const possibleAllies = creature.livingAnimalNeighbors;
 
       const selectedElement = creature.element;
 
@@ -743,7 +744,7 @@ export default class Board {
         setupAttack(creature);
       } else if (
         this.turnData.selectedAnimal &&
-        this.turnData.selectedAnimal.attackableEnemies.includes(creature) &&
+        this.turnData.selectedAnimal.livingGoblinNeighbors.includes(creature) &&
         !creature.dead
       ) {
         this.triggerAttack(this.turnData.selectedAnimal, creature);
@@ -794,7 +795,6 @@ export default class Board {
         {
           label: "home",
           onclick: () => {
-            this.game.board = null;
             this.game.screen = "menu";
           },
         },
@@ -823,7 +823,11 @@ export default class Board {
     for (let i = 0; i < size; i++) {
       const button = document.createElement("button");
       button.className = "tile";
-      button.onclick = () => this.click(i);
+      button.onclick = (e) => {
+        e.stopPropagation();
+
+        this.click(i);
+      };
 
       this.board.appendChild(button);
     }
@@ -852,10 +856,12 @@ export default class Board {
           break;
 
         default:
-          (Object.keys(animalTypes).includes(n)
-            ? this.animal
-            : this.goblin
-          ).bind(this)(i, n);
+          if (Object.keys(goblinTypes).includes(n)) {
+            this.hasGoblins = true;
+            this.goblin(i, n);
+          } else if (Object.keys(animalTypes).includes(n)) {
+            this.animal(i, n);
+          }
       }
     });
 
@@ -882,12 +888,7 @@ export default class Board {
 
     // Stop playing music
     if (this.__levelSource.song) {
-      this.game.soundPlayer.playMusic(
-        this.__levelSource.song,
-        true,
-        0.1,
-        "music",
-      );
+      this.game.soundPlayer.playMusic(this.__levelSource.song);
     } else {
       this.game.soundPlayer.stopByTag("music");
     }

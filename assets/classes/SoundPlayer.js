@@ -1,6 +1,24 @@
 export default class SoundPlayer {
-  constructor() {
+  constructor(game) {
+    this.game = game;
     this.playing = [];
+  }
+
+  updateVolume(c, v) {
+    v = Math.min(1, Math.max(0, v));
+
+    if (c === "master")
+      this.playing.forEach(
+        ({ player, volume }) => (player.volume = v * volume),
+      );
+    else if (c === "music")
+      this.playing
+        .filter((f) => f.tag === "music")
+        .forEach((s) => (s.player.volume = v * this.game.settings.master));
+    else
+      this.playing
+        .filter((f) => f.tag !== "music")
+        .forEach((s) => (s.player.volume = v * this.game.settings.master));
   }
 
   isPlaying(audio) {
@@ -23,7 +41,12 @@ export default class SoundPlayer {
       .forEach((p) => p.player.pause());
   }
 
-  playMusic(audio, loop = false, volume = 0.1, tag) {
+  playMusic(
+    audio,
+    loop = true,
+    volume = this.game.settings.music,
+    tag = "music",
+  ) {
     audio = `/music/${audio}`;
 
     if (!this.isPlaying(audio)) {
@@ -34,10 +57,11 @@ export default class SoundPlayer {
     }
   }
 
-  play(audio, loop = false, volume = 0.5, tag) {
+  play(audio, loop = false, volume = this.game.settings.effects, tag) {
     const player = document.createElement("audio");
     player.loop = loop;
-    player.volume = Math.min(1, Math.max(0, volume));
+    player.volume =
+      this.game.settings.master * Math.min(1, Math.max(0, volume));
 
     const source = document.createElement("source");
     source.src = new URL(`assets/sounds/${audio}`, document.baseURI);
@@ -47,7 +71,7 @@ export default class SoundPlayer {
 
     player.play();
 
-    const playing = { audio, player, tag };
+    const playing = { audio, player, tag, volume };
     this.playing.push(playing);
 
     player.addEventListener(

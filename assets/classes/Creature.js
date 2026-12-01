@@ -85,6 +85,26 @@ export default class Creature {
     );
   }
 
+  get livingNeighbors() {
+    return this.neighbors.filter((c) => !c.dead);
+  }
+
+  get goblinNeighbors() {
+    return this.neighbors.filter((g) => g.creatureType === "goblin");
+  }
+
+  get animalNeighbors() {
+    return this.neighbors.filter((a) => a.creatureType === "animal");
+  }
+
+  get livingGoblinNeighbors() {
+    return this.neighbors.filter((g) => g.creatureType === "goblin" && !g.dead);
+  }
+
+  get livingAnimalNeighbors() {
+    return this.neighbors.filter((a) => a.creatureType === "animal" && !a.dead);
+  }
+
   clear() {
     this.element.style = null;
     this.element.removeAttribute("type");

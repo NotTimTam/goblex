@@ -50,6 +50,7 @@ div.board button.tile {
   --accent: white;
   border: 0.5px solid var(--accent);
   box-shadow: 0px 0px 5px color-mix(in srgb, var(--accent) 33.333%, transparent);
+  background-color: #e0e0e01a;
 
   transition: 0.1s ease-in-out;
   transition-property:
@@ -113,6 +114,7 @@ div.board button.tile.exit {
 
 div.board button.tile.wall {
   cursor: not-allowed;
+  background-color: transparent;
 }
 
 div.board button.tile.wall:not(.hidden) {
@@ -847,12 +849,15 @@ body:has(main.game) button.ghost::after {
   0%,
   90%,
   100% {
-    transform: translateY(-25px) rotateZ(45deg);
+    transform: translateY(calc(-0.328947368 * var(--max-tile-width)))
+      rotateZ(45deg);
     animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
   }
 
   50% {
-    transform: translateY(15px) translateX(-15px) rotateZ(-90deg) scale(1.5);
+    transform: translateY(calc(0.197368421 * var(--max-tile-width)))
+      translateX(calc(-0.197368421 * var(--max-tile-width))) rotateZ(-90deg)
+      scale(1.5);
     animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
   }
 }
@@ -861,13 +866,16 @@ body:has(main.game) button.ghost::after {
   0%,
   90%,
   100% {
-    transform: rotateY(180deg) translateY(-25px) rotateZ(45deg);
+    transform: rotateY(180deg)
+      translateY(calc(-0.328947368 * var(--max-tile-width))) rotateZ(45deg);
     animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
   }
 
   50% {
-    transform: rotateY(180deg) translateY(15px) translateX(-15px)
-      rotateZ(-90deg) scale(1.5);
+    transform: rotateY(180deg)
+      translateY(calc(0.197368421 * var(--max-tile-width)))
+      translateX(calc(-0.197368421 * var(--max-tile-width))) rotateZ(-90deg)
+      scale(1.5);
     animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
   }
 }
@@ -876,7 +884,7 @@ body:has(main.game) button.ghost::after {
   0%,
   90%,
   100% {
-    transform: translateY(15px);
+    transform: translateY(calc(0.197368421 * var(--max-tile-width)));
     animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
   }
 
@@ -897,22 +905,28 @@ body:has(main.game) button.ghost.fade-in::after {
 @keyframes ghost-left-wing-fade-in {
   0% {
     opacity: 0;
-    transform: translateY(15px) translateX(-15px) rotateZ(-90deg) scale(1.5);
+    transform: translateY(calc(0.197368421 * var(--max-tile-width)))
+      translateX(calc(-0.197368421 * var(--max-tile-width))) rotateZ(-90deg)
+      scale(1.5);
   }
   100% {
     opacity: 1;
-    transform: translateY(-25px) rotateZ(45deg);
+    transform: translateY(calc(-0.328947368 * var(--max-tile-width)))
+      rotateZ(45deg);
   }
 }
 
 @keyframes ghost-right-wing-fade-in {
   0% {
     opacity: 0;
-    transform: rotateY(180deg) translateY(15px) translateX(-15px)
-      rotateZ(-90deg) scale(1.5);
+    transform: rotateY(180deg)
+      translateY(calc(0.197368421 * var(--max-tile-width)))
+      translateX(calc(-0.197368421 * var(--max-tile-width))) rotateZ(-90deg)
+      scale(1.5);
   }
   100% {
     opacity: 1;
-    transform: rotateY(180deg) translateY(-25px) rotateZ(45deg);
+    transform: rotateY(180deg)
+      translateY(calc(-0.328947368 * var(--max-tile-width))) rotateZ(45deg);
   }
 }

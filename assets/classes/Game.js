@@ -2,15 +2,11 @@ import Board from "./Board.js";
 import packs, { levelPreview } from "../util/levels.js";
 import LevelBuilder from "./LevelBuilder.js";
 import SoundPlayer from "./SoundPlayer.js";
+import { capitalizeWords } from "../util/display.js";
 
 export default class Game {
   constructor(debug = false) {
-    this.settings = {
-      effects: 0.5,
-      music: 0.1,
-    };
-
-    this.soundPlayer = new SoundPlayer();
+    this.soundPlayer = new SoundPlayer(this);
     this.debug = debug;
     this.screen = "menu";
 
@@ -46,12 +42,45 @@ export default class Game {
     });
   }
 
+  get settings() {
+    const settingsObject = localStorage.getItem("goblex_settings");
+
+    if (!settingsObject) {
+      this.settings = {
+        master: 1,
+        effects: 0.5,
+        music: 0.1,
+      };
+    }
+
+    return JSON.parse(localStorage.getItem("goblex_settings"));
+  }
+
+  set settings(n) {
+    localStorage.setItem("goblex_settings", JSON.stringify(n));
+    this.__rawSettings = n;
+  }
+
   get packs() {
     const thisPacks = { ...packs };
 
     const playerPack = this.validatePlayerPack();
 
     if (playerPack) thisPacks.player = playerPack;
+
+    try {
+      let customPacks = localStorage.getItem("goblex_custom_packs");
+
+      customPacks = customPacks ? JSON.parse(customPacks) : [];
+
+      for (const pack of customPacks) {
+        if (thisPacks[pack.title]) return;
+
+        thisPacks[pack.title] = { custom: true, data: pack.data };
+      }
+    } catch (err) {
+      console.error("Failed to import custom packs", err);
+    }
 
     return thisPacks;
   }
@@ -119,6 +148,11 @@ export default class Game {
   }
 
   set screen(obj) {
+    if (this.board) {
+      this.board.cleanup();
+      this.board = null;
+    }
+
     const { name, ...rest } = typeof obj === "string" ? { name: obj } : obj;
 
     document.body.innerHTML = `<main class="loading"><p>LOADING</p></main>`;
@@ -139,7 +173,9 @@ export default class Game {
       case "level":
         this.loadLevel(...rest.level);
         break;
-
+      case "settings":
+        this.loadSettings();
+        break;
       default:
         this.loadError();
         break;
@@ -151,7 +187,6 @@ export default class Game {
   loadError() {
     if (this.debug) {
       console.error("A fatal error occured, game state below for preview:");
-      console.log(this);
     }
     document.body.innerHTML =
       "<main class='error'><h2>Uh oh!</h2><p>A fatal error occured.</p></main>";
@@ -258,12 +293,7 @@ export default class Game {
   }
 
   loadMenu() {
-    if (this.board) {
-      this.board.cleanup();
-      this.board = null;
-    }
-
-    this.soundPlayer.playMusic("Loop2.mp3", true, this.settings.music, "music");
+    this.soundPlayer.playMusic("Loop2.mp3");
 
     document.body.innerHTML = `<main class="screen">
         <header>
@@ -325,7 +355,6 @@ export default class Game {
         action: () => {
           this.screen = "settings";
         },
-        disabled: true,
       },
     ];
 
@@ -339,9 +368,141 @@ export default class Game {
     });
   }
 
-  loadLevel(pack, level) {
-    if (this.board) this.board.cleanup();
+  loadSettings() {
+    document.body.innerHTML = `<main class="settings"><h1>Settings</h1></main>`;
 
+    // Build settings view
+    const settingsList = document.createElement("div");
+    settingsList.className = "settings-list";
+    document.body.children[0].appendChild(settingsList);
+
+    // Build options
+    const setVolume = (c, v) => {
+      this.settings = { ...this.settings, [c]: v };
+
+      this.soundPlayer.updateVolume(c, v);
+    };
+    const sliders = [
+      {
+        label: "master",
+        onchange: (v) => {
+          setVolume("master", Math.max(0, Math.min(1, v)));
+        },
+        value: this.settings.master,
+      },
+      {
+        label: "music",
+        onchange: (v) => {
+          setVolume("music", Math.max(0, Math.min(1, v)));
+        },
+        value: this.settings.music,
+      },
+      {
+        label: "effects",
+        onchange: (v) => {
+          setVolume("effects", Math.max(0, Math.min(1, v)));
+        },
+        value: this.settings.effects,
+      },
+    ];
+
+    settingsList.innerHTML += "<h2>Volume</h2>";
+
+    for (const slider of sliders) {
+      const label = document.createElement("label");
+      label.innerHTML = capitalizeWords(slider.label);
+      settingsList.appendChild(label);
+
+      const sliderContainer = document.createElement("div");
+      sliderContainer.className = "slider";
+      settingsList.appendChild(sliderContainer);
+
+      const element = document.createElement("input");
+      element.setAttribute("type", "range");
+      element.setAttribute("value", !isNaN(slider.value) ? slider.value : 1);
+      element.step = 0.01;
+      element.min = 0;
+      element.max = 1;
+
+      sliderContainer.appendChild(element);
+
+      const disp = document.createElement("p");
+      sliderContainer.appendChild(disp);
+
+      const updateDisp = (v) =>
+        (disp.innerHTML = !isNaN(v) ? Math.round(v * 100) + "%" : "100%");
+
+      updateDisp(slider.value);
+
+      element.oninput = (e) => {
+        updateDisp(+e.target.value);
+        slider.onchange(+e.target.value);
+      };
+    }
+
+    // Pack importer
+    const packImporter = document.createElement("button");
+    packImporter.className = "default import-pack";
+    packImporter.innerHTML = "Import custom level pack";
+    packImporter.onclick = () => {
+      const pack = prompt(
+        "Paste your exported level pack here. BE CAREFUL: Only paste level packs you trust. Anyone telling you to paste something here is taking advantage of you.",
+      );
+
+      if (!pack) return;
+
+      try {
+        const packData = JSON.parse(pack);
+
+        if (!packData.hasOwnProperty("__v"))
+          throw new Error("Pack does not include an api version.");
+
+        packData.title = packData.title.trim();
+        if (
+          !packData.title ||
+          typeof packData.title !== "string" ||
+          packData.title === ""
+        )
+          throw new Error("Invalid pack title provided");
+
+        if (!packData.data) throw new Error("No levels provided in pack");
+
+        const packs = localStorage.getItem("goblex_custom_packs") || [];
+
+        packs.push(packData);
+
+        localStorage.setItem("goblex_custom_packs", JSON.stringify(packs));
+
+        alert(
+          `Successfully imported pack "${packData.title}" with ${Object.keys(packData.data).length} level(s).`,
+        );
+      } catch (err) {
+        console.error(err);
+        alert("Failed to import pack. " + err.message);
+      }
+    };
+    settingsList.appendChild(packImporter);
+
+    const clearPacks = document.createElement("button");
+    clearPacks.className = "default import-pack";
+    clearPacks.innerHTML = "Remove all custom packs";
+    clearPacks.onclick = () => {
+      const conf = confirm(
+        "Are you sure you want to remove all custom packs? This is permanent.",
+      );
+      if (conf) localStorage.removeItem("goblex_custom_packs");
+    };
+    settingsList.appendChild(clearPacks);
+
+    // Build back button
+    const back = document.createElement("button");
+    back.innerHTML = "back";
+    back.onclick = () => (this.screen = "menu");
+    back.className = "default back";
+    document.body.children[0].appendChild(back);
+  }
+
+  loadLevel(pack, level) {
     document.body.innerHTML = `<main class="game">
       <p class="turn-display">YOUR TURN</p>
       <div class="board"></div>
@@ -358,8 +519,6 @@ export default class Game {
 
   loadLevels({ from }) {
     if (!this.save) return;
-
-    if (this.board) this.board.cleanup();
 
     document.body.innerHTML = `<main class="packs"><h1>Select level pack</h1></main>`;
 
@@ -413,8 +572,10 @@ export default class Game {
         if (levelCompleted) levelButton.classList.toggle("completed", true);
 
         if (levelUnlocked)
-          levelButton.onclick = () =>
-            (this.screen = { name: "level", level: [pack, +i] });
+          levelButton.onclick = (e) => {
+            e.stopPropagation();
+            this.screen = { name: "level", level: [pack, +i] };
+          };
         else levelButton.disabled = true;
 
         levelList.appendChild(levelButton);
@@ -486,7 +647,8 @@ export default class Game {
 
     const nextLevel = this.packs[currentPack].data[currentLevel + 1];
 
-    if (nextLevel) this.loadLevel(currentPack, currentLevel + 1);
+    if (nextLevel)
+      this.screen = { name: "level", level: [currentPack, currentLevel + 1] };
     else this.screen = "levels";
 
     this.saveGame();
@@ -497,7 +659,7 @@ export default class Game {
 
     const [currentPack, currentLevel] = this.save.level;
 
-    this.loadLevel(currentPack, currentLevel);
+    this.screen = { name: "level", level: [currentPack, currentLevel] };
   }
 
   completeLevel(points) {
@@ -530,14 +692,7 @@ export default class Game {
   }
 
   loadLevelBuilder({}) {
-    if (this.board) this.board.cleanup();
-
-    this.soundPlayer.playMusic(
-      "2PM-PM-Music.mp3",
-      true,
-      this.settings.music,
-      "music",
-    );
+    this.soundPlayer.playMusic("2PM-PM-Music.mp3");
 
     new LevelBuilder(this);
   }
