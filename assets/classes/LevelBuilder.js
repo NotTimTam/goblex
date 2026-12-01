@@ -554,7 +554,7 @@ export default class LevelBuilder {
                 const pack = {
                   __v: 0,
                   title,
-                  levels: Object.fromEntries(
+                  data: Object.fromEntries(
                     levelChoices.map((index, i) => [
                       i,
                       this.playerLevels[index],

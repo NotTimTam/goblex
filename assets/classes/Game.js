@@ -68,6 +68,20 @@ export default class Game {
 
     if (playerPack) thisPacks.player = playerPack;
 
+    try {
+      let customPacks = localStorage.getItem("goblex_custom_packs");
+
+      customPacks = customPacks ? JSON.parse(customPacks) : [];
+
+      for (const pack of customPacks) {
+        if (thisPacks[pack.title]) return;
+
+        thisPacks[pack.title] = { custom: true, data: pack.data };
+      }
+    } catch (err) {
+      console.error("Failed to import custom packs", err);
+    }
+
     return thisPacks;
   }
 
@@ -425,6 +439,49 @@ export default class Game {
         slider.onchange(+e.target.value);
       };
     }
+
+    // Pack importer
+    const packImporter = document.createElement("button");
+    packImporter.className = "default import-pack";
+    packImporter.innerHTML = "Import custom level pack";
+    packImporter.onclick = () => {
+      const pack = prompt(
+        "Paste your exported level pack here. BE CAREFUL: Only paste level packs you trust. Anyone telling you to paste something here is taking advantage of you.",
+      );
+
+      if (!pack) return;
+
+      try {
+        const packData = JSON.parse(pack);
+
+        if (!packData.hasOwnProperty("__v"))
+          throw new Error("Pack does not include an api version.");
+
+        packData.title = packData.title.trim();
+        if (
+          !packData.title ||
+          typeof packData.title !== "string" ||
+          packData.title === ""
+        )
+          throw new Error("Invalid pack title provided");
+
+        if (!packData.data) throw new Error("No levels provided in pack");
+
+        const packs = localStorage.getItem("goblex_custom_packs") || [];
+
+        packs.push(packData);
+
+        localStorage.setItem("goblex_custom_packs", JSON.stringify(packs));
+
+        alert(
+          `Successfully imported pack "${packData.title}" with ${Object.keys(packData.data).length} level(s).`,
+        );
+      } catch (err) {
+        console.error(err);
+        alert("Failed to import pack. " + err.message);
+      }
+    };
+    settingsList.appendChild(packImporter);
 
     // Build back button
     const back = document.createElement("button");

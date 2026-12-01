@@ -306,7 +306,7 @@ main.packs div.packs-list button.pack.custom.player {
   background: linear-gradient(151deg, #833ab4 0%, #551dfd 50%, #45a0fc 100%);
 }
 
-main.packs div.packs-list button.pack.player * {
+main.packs div.packs-list button.pack.custom * {
   color: white;
   font-weight: bold;
 }
@@ -411,6 +411,11 @@ main.settings div.settings-list div.slider {
 main.settings div.settings-list div.slider p {
   min-width: 38.4px;
   text-align: right;
+}
+
+main.settings div.settings-list button.import-pack {
+  text-transform: unset;
+  margin-top: 1rem;
 }
 
 main.settings button.back {
