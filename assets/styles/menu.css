@@ -380,6 +380,7 @@ main.levels div.levels-list button.level:hover img {
 
 main.levels button.back {
   margin-left: auto;
+  margin-right: 0.5rem;
 }
 
 /* Settings view */
