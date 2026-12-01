@@ -406,6 +406,7 @@ main.settings div.settings-list div.slider {
   display: flex;
   gap: 0.25rem;
   align-items: center;
+  justify-content: space-between;
 }
 
 main.settings div.settings-list div.slider p {

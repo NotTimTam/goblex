@@ -483,6 +483,17 @@ export default class Game {
     };
     settingsList.appendChild(packImporter);
 
+    const clearPacks = document.createElement("button");
+    clearPacks.className = "default import-pack";
+    clearPacks.innerHTML = "Remove all custom packs";
+    clearPacks.onclick = () => {
+      const conf = confirm(
+        "Are you sure you want to remove all custom packs? This is permanent.",
+      );
+      if (conf) localStorage.removeItem("goblex_custom_packs");
+    };
+    settingsList.appendChild(clearPacks);
+
     // Build back button
     const back = document.createElement("button");
     back.innerHTML = "back";
