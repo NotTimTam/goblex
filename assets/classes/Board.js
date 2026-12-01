@@ -48,8 +48,15 @@ export default class Board {
     this.width = width;
 
     this.calculateMaxTileSize();
+
     this.rerenderListener = window.addEventListener("resize", () => {
       this.calculateMaxTileSize();
+    });
+    this.clickListener = window.addEventListener("click", () => {
+      if (this.turn !== "player") return;
+
+      if (this.turnData) this.turnData.selectedAnimal = null;
+      this.__lastClick = null;
     });
 
     this.turns = 0;
@@ -74,6 +81,7 @@ export default class Board {
 
   cleanup() {
     window.removeEventListener("resize", this.rerenderListener);
+    window.removeEventListener("click", this.clickListener);
   }
 
   calculateMaxTileSize() {
@@ -600,6 +608,7 @@ export default class Board {
           element.classList.remove("moveable");
           element.style.setProperty("--delay", null);
         });
+
         selectedElement.removeEventListener("blur", clearMove);
       };
 
@@ -807,7 +816,11 @@ export default class Board {
     for (let i = 0; i < size; i++) {
       const button = document.createElement("button");
       button.className = "tile";
-      button.onclick = () => this.click(i);
+      button.onclick = (e) => {
+        e.stopPropagation();
+
+        this.click(i);
+      };
 
       this.board.appendChild(button);
     }
